@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react';
+import { api } from '@/services/api';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
+import { useToast } from '../hooks/use-toast';
+import { Package, ShoppingBag, AlertTriangle } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+
+export function Supplements() {
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const response = await api.get('/products');
+      if (response.data.success) {
+        setProducts(response.data.data);
+      }
+    } catch (error) {
+      toast({ title: 'Error', description: 'Failed to fetch inventory', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteProduct = async (id: string) => {
+    try {
+      await api.delete(`/products/${id}`);
+      setProducts(products.filter(p => p.id !== id));
+      toast({ title: 'Success', description: 'Product removed' });
+    } catch (error) {
+      toast({ title: 'Error', description: 'Failed to delete product', variant: 'destructive' });
+    }
+  };
+
+  if (loading) return <div className="p-8 text-center">Loading inventory...</div>;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-3xl font-bold tracking-tight">Supplements & Store</h2>
+        <p className="text-muted-foreground">Manage your gym's inventory and supplement sales.</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Inventory List</CardTitle>
+          <CardDescription>Monitor stock levels and pricing.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Product Name</TableHead>
+                <TableHead>Stock Level</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-muted-foreground py-10">
+                    <Package className="mx-auto h-10 w-10 mb-2 opacity-20" />
+                    No products in inventory.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                products.map((product) => (
+                  <TableRow key={product.id}>
+                    <TableCell>
+                      <div className="flex items-center">
+                        <ShoppingBag className="h-4 w-4 mr-2 opacity-50" />
+                        <span className="font-medium">{product.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center">
+                        {product.stock < 5 && <AlertTriangle className="h-3 w-3 mr-1 text-orange-500" />}
+                        <Badge variant={product.stock < 5 ? "destructive" : "secondary"}>
+                          {product.stock} in stock
+                        </Badge>
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-bold">₹{Number(product.price).toLocaleString()}</TableCell>
+                    <TableCell className="text-right">
+                      <button
+                        onClick={() => deleteProduct(product.id)}
+                        className="text-destructive hover:underline font-medium text-sm"
+                      >
+                        Delete
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
