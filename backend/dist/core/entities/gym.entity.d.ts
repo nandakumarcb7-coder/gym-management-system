@@ -3,7 +3,6 @@ import { Member } from '../../members/entities/member.entity';
 import { Trainer } from '../../trainers/entities/trainer.entity';
 import { Payment } from '../../fees/entities/payment.entity';
 import { Product } from '../../products/entities/product.entity';
-import { Attendance } from '../../attendance/entities/attendance.entity';
 export declare class Gym {
     id: number;
     name: string;
@@ -12,5 +11,4 @@ export declare class Gym {
     trainers: Trainer[];
     payments: Payment[];
     products: Product[];
-    attendances: Attendance[];
 }

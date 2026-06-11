@@ -47,6 +47,13 @@ let TrainersService = class TrainersService {
     }
     async create(createTrainerDto) {
         try {
+            const { phone, email } = createTrainerDto;
+            if (!phone || !/^\d{10}$/.test(phone)) {
+                throw new common_1.BadRequestException({ success: false, message: 'Phone number must be exactly 10 digits' });
+            }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                throw new common_1.BadRequestException({ success: false, message: 'Enter a valid email address' });
+            }
             const trainer = this.trainerRepo.create({
                 ...createTrainerDto,
                 gymId: this.DEFAULT_GYM_ID,
@@ -55,6 +62,8 @@ let TrainersService = class TrainersService {
             return { success: true, data: savedTrainer, message: 'Trainer created successfully' };
         }
         catch (error) {
+            if (error instanceof common_1.BadRequestException)
+                throw error;
             throw new common_1.InternalServerErrorException({ success: false, message: 'Failed to create trainer' });
         }
     }
@@ -63,12 +72,23 @@ let TrainersService = class TrainersService {
             const trainer = await this.trainerRepo.findOne({ where: { id, gymId: this.DEFAULT_GYM_ID } });
             if (!trainer)
                 throw new common_1.NotFoundException({ success: false, message: 'Trainer not found' });
+            const { phone, email } = updateTrainerDto;
+            if (phone !== undefined) {
+                if (!phone || !/^\d{10}$/.test(phone)) {
+                    throw new common_1.BadRequestException({ success: false, message: 'Phone number must be exactly 10 digits' });
+                }
+            }
+            if (email !== undefined && email !== null && email !== '') {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    throw new common_1.BadRequestException({ success: false, message: 'Enter a valid email address' });
+                }
+            }
             await this.trainerRepo.update(id, updateTrainerDto);
             const updatedTrainer = await this.trainerRepo.findOne({ where: { id } });
             return { success: true, data: updatedTrainer, message: 'Trainer updated successfully' };
         }
         catch (error) {
-            if (error instanceof common_1.NotFoundException)
+            if (error instanceof common_1.NotFoundException || error instanceof common_1.BadRequestException)
                 throw error;
             throw new common_1.InternalServerErrorException({ success: false, message: 'Failed to update trainer' });
         }

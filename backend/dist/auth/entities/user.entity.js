@@ -52,6 +52,8 @@ let User = class User {
     password;
     gymId;
     gym;
+    resetToken;
+    resetTokenExpiry;
     async hashPassword() {
         if (this.password && !this.password.startsWith('$2b$')) {
             const salt = await bcrypt.genSalt(10);
@@ -81,6 +83,14 @@ __decorate([
     (0, typeorm_1.JoinColumn)({ name: 'gym_id' }),
     __metadata("design:type", gym_entity_1.Gym)
 ], User.prototype, "gym", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
+    __metadata("design:type", Object)
+], User.prototype, "resetToken", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], User.prototype, "resetTokenExpiry", void 0);
 __decorate([
     (0, typeorm_1.BeforeInsert)(),
     (0, typeorm_1.BeforeUpdate)(),

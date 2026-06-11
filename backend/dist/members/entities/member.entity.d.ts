@@ -1,6 +1,5 @@
 import { Gym } from '../../core/entities/gym.entity';
 import { Payment } from '../../fees/entities/payment.entity';
-import { Attendance } from '../../attendance/entities/attendance.entity';
 export declare class Member {
     id: number;
     name: string;
@@ -16,7 +15,7 @@ export declare class Member {
     lastPaymentDate: string;
     nextDueDate: string;
     gymId: number;
+    createdAt: Date;
     gym: Gym;
     payments: Payment[];
-    attendances: Attendance[];
 }

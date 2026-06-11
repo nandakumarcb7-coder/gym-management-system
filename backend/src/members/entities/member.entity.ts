@@ -1,12 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany, CreateDateColumn } from 'typeorm';
 import { Gym } from '../../core/entities/gym.entity';
 import { Payment } from '../../fees/entities/payment.entity';
-import { Attendance } from '../../attendance/entities/attendance.entity';
 
 @Entity('members')
 export class Member {
   @PrimaryGeneratedColumn()
   id: number;
+
 
   @Column()
   name: string;
@@ -47,13 +47,13 @@ export class Member {
   @Column({ name: 'gym_id' })
   gymId: number;
 
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
   @ManyToOne(() => Gym, (gym) => gym.members, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'gym_id' })
   gym: Gym;
 
   @OneToMany(() => Payment, (payment) => payment.member)
   payments: Payment[];
-
-  @OneToMany(() => Attendance, (attendance) => attendance.member)
-  attendances: Attendance[];
 }

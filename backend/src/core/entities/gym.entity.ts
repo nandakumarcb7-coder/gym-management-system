@@ -4,7 +4,6 @@ import { Member } from '../../members/entities/member.entity';
 import { Trainer } from '../../trainers/entities/trainer.entity';
 import { Payment } from '../../fees/entities/payment.entity';
 import { Product } from '../../products/entities/product.entity';
-import { Attendance } from '../../attendance/entities/attendance.entity';
 
 @Entity('gyms')
 export class Gym {
@@ -28,7 +27,4 @@ export class Gym {
 
   @OneToMany(() => Product, (product) => product.gym)
   products: Product[];
-
-  @OneToMany(() => Attendance, (attendance) => attendance.gym)
-  attendances: Attendance[];
 }

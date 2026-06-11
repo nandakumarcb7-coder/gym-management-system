@@ -28,8 +28,8 @@ export declare class MembersService {
     remove(id: number): Promise<{
         success: boolean;
         message: string;
-        data?: undefined;
-    } | {
+    }>;
+    getOverdueMembers(): Promise<{
         success: boolean;
         data: {
             delayDays: number;
@@ -50,12 +50,12 @@ export declare class MembersService {
             lastPaymentDate: string;
             nextDueDate: string;
             gymId: number;
+            createdAt: Date;
             gym: import("../core/entities/gym.entity").Gym;
             payments: import("../fees/entities/payment.entity").Payment[];
-            attendances: import("../attendance/entities/attendance.entity").Attendance[];
         }[];
-        message?: undefined;
-    } | {
+    }>;
+    getMemberDetails(id: number): Promise<{
         success: boolean;
         data: {
             financialSummary: {
@@ -63,25 +63,24 @@ export declare class MembersService {
                 totalPending: number;
                 missedBillingCycles: number;
             };
-            dueHistory: never[];
-            id?: number | undefined;
-            name?: string | undefined;
-            gender?: string | undefined;
-            age?: number | undefined;
-            phone?: string | undefined;
-            email?: string | undefined;
-            address?: string | undefined;
-            plan?: string | undefined;
-            joinDate?: string | undefined;
-            expiryDate?: string | undefined;
-            status?: string | undefined;
-            lastPaymentDate?: string | undefined;
-            nextDueDate?: string | undefined;
-            gymId?: number | undefined;
-            gym?: import("../core/entities/gym.entity").Gym | undefined;
-            payments?: import("../fees/entities/payment.entity").Payment[] | undefined;
-            attendances?: import("../attendance/entities/attendance.entity").Attendance[] | undefined;
+            dueHistory: any[];
+            id: number;
+            name: string;
+            gender: string;
+            age: number;
+            phone: string;
+            email: string;
+            address: string;
+            plan: string;
+            joinDate: string;
+            expiryDate: string;
+            status: string;
+            lastPaymentDate: string;
+            nextDueDate: string;
+            gymId: number;
+            createdAt: Date;
+            gym: import("../core/entities/gym.entity").Gym;
+            payments: import("../fees/entities/payment.entity").Payment[];
         };
-        message?: undefined;
     }>;
 }

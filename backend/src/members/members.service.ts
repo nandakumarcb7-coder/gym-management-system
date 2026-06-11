@@ -1,8 +1,20 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, NotFoundException, InternalServerErrorException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, LessThan } from 'typeorm';
 import { Member } from './entities/member.entity';
 import { PLAN_CONFIG, OVERDUE_THRESHOLD_DAYS } from '../utils/plan-config';
+
+function calculateExpiry(joinDateStr: string, plan: string): string {
+  const date = new Date(joinDateStr);
+  if (plan === 'Monthly') {
+    date.setDate(date.getDate() + 30);
+  } else if (plan === 'Quarterly') {
+    date.setDate(date.getDate() + 120);
+  } else if (plan === 'Yearly') {
+    date.setDate(date.getDate() + 365);
+  }
+  return date.toISOString().split('T')[0];
+}
 
 @Injectable()
 export class MembersService {
@@ -22,7 +34,8 @@ export class MembersService {
         where.name = Like(`%${search}%`);
       }
 
-      let order: any = { name: 'ASC' };
+      let order: any = { id: 'DESC' };
+      if (sort === 'name') order = { name: 'ASC' };
       if (sort === 'joinDate') order = { joinDate: 'DESC' };
       if (sort === 'status') order = { status: 'ASC' };
 
@@ -49,20 +62,39 @@ export class MembersService {
 
   async create(createMemberDto: Partial<Member>) {
     try {
-      const joinDate = createMemberDto.joinDate || new Date().toISOString().split('T')[0];
-      const nextDue = new Date(joinDate);
+      const { phone, email, plan, joinDate } = createMemberDto;
+
+      // Phone Validation
+      if (!phone || !/^\d{10}$/.test(phone)) {
+        throw new BadRequestException({ success: false, message: 'Phone number must be exactly 10 digits' });
+      }
+
+      // Email Validation
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new BadRequestException({ success: false, message: 'Enter a valid email address' });
+      }
+
+      const validatedJoinDate = joinDate || new Date().toISOString().split('T')[0];
+      
+      // Auto Expiry Calculation
+      const targetPlan = plan || 'Monthly';
+      const expiryDate = calculateExpiry(validatedJoinDate, targetPlan);
+
+      const nextDue = new Date(validatedJoinDate);
       nextDue.setDate(nextDue.getDate() + 28);
       const nextDueDate = nextDue.toISOString().split('T')[0];
 
       const member = this.memberRepo.create({
         ...createMemberDto,
-        joinDate,
+        joinDate: validatedJoinDate,
+        expiryDate,
         nextDueDate,
         gymId: this.DEFAULT_GYM_ID,
       });
       const savedMember = await this.memberRepo.save(member);
       return { success: true, data: savedMember, message: 'Member created successfully' };
     } catch (error) {
+      if (error instanceof BadRequestException) throw error;
       console.error(error);
       throw new InternalServerErrorException({ success: false, message: 'Failed to create member' });
     }
@@ -73,11 +105,34 @@ export class MembersService {
       const member = await this.memberRepo.findOne({ where: { id, gymId: this.DEFAULT_GYM_ID } });
       if (!member) throw new NotFoundException({ success: false, message: 'Member not found' });
 
+      const { phone, email, plan, joinDate } = updateMemberDto;
+
+      // Phone Validation
+      if (phone !== undefined) {
+        if (!phone || !/^\d{10}$/.test(phone)) {
+          throw new BadRequestException({ success: false, message: 'Phone number must be exactly 10 digits' });
+        }
+      }
+
+      // Email Validation
+      if (email !== undefined && email !== null && email !== '') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          throw new BadRequestException({ success: false, message: 'Enter a valid email address' });
+        }
+      }
+
+      // Auto Expiry Recalculation
+      if (plan || joinDate) {
+        const targetPlan = plan || member.plan;
+        const targetJoinDate = joinDate || member.joinDate;
+        updateMemberDto.expiryDate = calculateExpiry(targetJoinDate, targetPlan);
+      }
+
       await this.memberRepo.update(id, updateMemberDto);
       const updatedMember = await this.memberRepo.findOne({ where: { id } });
       return { success: true, data: updatedMember, message: 'Member updated successfully' };
     } catch (error) {
-      if (error instanceof NotFoundException) throw error;
+      if (error instanceof NotFoundException || error instanceof BadRequestException) throw error;
       throw new InternalServerErrorException({ success: false, message: 'Failed to update member' });
     }
   }
@@ -90,6 +145,9 @@ export class MembersService {
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException({ success: false, message: 'Failed to delete member' });
+    }
+  }
+
   async getOverdueMembers() {
     try {
       const today = new Date();
@@ -166,7 +224,7 @@ export class MembersService {
       }
 
       // Generating Due History
-      const dueHistory = [];
+      const dueHistory: any[] = [];
       const joinDate = new Date(member.joinDate);
       let currentCycleDate = new Date(joinDate);
       let cycleCount = 0;
@@ -184,14 +242,14 @@ export class MembersService {
       while (currentCycleDate <= historyEndDate || cycleCount === 0) {
         const expectedStr = currentCycleDate.toISOString().split('T')[0];
         
-        let cyclePayment = null;
+        let cyclePayment: any = null;
         if (paymentIndex < sortedPayments.length) {
           cyclePayment = sortedPayments[paymentIndex];
           paymentIndex++;
         }
 
         let status = 'Upcoming';
-        let paidDate = null;
+        let paidDate: string | null = null;
         let cycleDelayDays = 0;
 
         if (cyclePayment) {

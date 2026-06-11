@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { Button } from '../components/ui/button';
@@ -33,29 +33,32 @@ export function MemberDetails() {
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading member details...</div>;
+  if (loading) return <div className="p-8 text-center text-muted-foreground">Loading member details...</div>;
   if (!member) return <div className="p-8 text-center text-destructive">Member not found</div>;
 
   const { financialSummary, dueHistory, payments } = member;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">{member.name}'s Profile</h2>
-          <p className="text-muted-foreground">Comprehensive overview of member data and financial history.</p>
+      {/* Header section */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="flex-shrink-0">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{member.name}'s Profile</h2>
+            <p className="text-sm text-muted-foreground">Comprehensive overview of member data and financial history.</p>
+          </div>
         </div>
-        <div className="ml-auto">
-          <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={() => setPaymentModalOpen(true)}>
+        <div className="w-full sm:w-auto">
+          <Button className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white" onClick={() => setPaymentModalOpen(true)}>
             <CreditCard className="mr-2 h-4 w-4" /> Record Payment
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {/* Personal Info */}
         <Card>
           <CardHeader>
@@ -66,20 +69,24 @@ export function MemberDetails() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-y-4 text-sm">
               <div>
-                <p className="text-muted-foreground">Name</p>
-                <p className="font-medium">{member.name}</p>
+                <p className="text-muted-foreground text-xs">Name</p>
+                <p className="font-medium truncate">{member.name}</p>
               </div>
               <div>
-                <p className="text-muted-foreground">Gender & Age</p>
+                <p className="text-muted-foreground text-xs">Gender & Age</p>
                 <p className="font-medium">{member.gender}, {member.age} yrs</p>
               </div>
-              <div className="col-span-2 flex items-center">
-                <Phone className="mr-2 h-4 w-4 text-muted-foreground" />
-                <span className="font-medium">{member.phone}</span>
+              <div className="col-span-2 flex items-center pt-2 border-t text-sm">
+                <Phone className="mr-2 h-4 w-4 text-muted-foreground flex-shrink-0" />
+                <a href={`tel:${member.phone}`} className="font-medium text-primary hover:underline font-mono">{member.phone}</a>
               </div>
-              <div className="col-span-2 flex items-center">
-                <Mail className="mr-2 h-4 w-4 text-muted-foreground" />
-                <span className="font-medium">{member.email || 'N/A'}</span>
+              <div className="col-span-2 flex items-center pt-2 border-t text-sm overflow-hidden">
+                <Mail className="mr-2 h-4 w-4 text-muted-foreground flex-shrink-0" />
+                {member.email ? (
+                  <a href={`mailto:${member.email}`} className="font-medium text-primary hover:underline truncate">{member.email}</a>
+                ) : (
+                  <span className="text-muted-foreground italic">N/A</span>
+                )}
               </div>
             </div>
           </CardContent>
@@ -95,26 +102,26 @@ export function MemberDetails() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-y-4 text-sm">
               <div>
-                <p className="text-muted-foreground">Status</p>
+                <p className="text-muted-foreground text-xs">Status</p>
                 <Badge variant={member.status === 'Active' ? 'default' : 'destructive'} className="mt-1">
                   {member.status}
                 </Badge>
               </div>
               <div>
-                <p className="text-muted-foreground">Plan</p>
+                <p className="text-muted-foreground text-xs">Plan</p>
                 <Badge variant="outline" className="mt-1">{member.plan}</Badge>
               </div>
               <div>
-                <p className="text-muted-foreground">Join Date</p>
+                <p className="text-muted-foreground text-xs">Join Date</p>
                 <div className="flex items-center font-medium mt-1">
-                  <Calendar className="mr-1 h-3 w-3 opacity-50" />
+                  <Calendar className="mr-1 h-3 w-3 opacity-50 flex-shrink-0" />
                   {new Date(member.joinDate).toLocaleDateString()}
                 </div>
               </div>
               <div>
-                <p className="text-muted-foreground">Next Due Date</p>
+                <p className="text-muted-foreground text-xs">Next Due Date</p>
                 <div className="flex items-center font-bold text-orange-600 mt-1">
-                  <Calendar className="mr-1 h-3 w-3 opacity-50" />
+                  <Calendar className="mr-1 h-3 w-3 opacity-50 flex-shrink-0" />
                   {new Date(member.nextDueDate).toLocaleDateString()}
                 </div>
               </div>
@@ -158,54 +165,106 @@ export function MemberDetails() {
           <CardDescription>Generated history matching expected billing cycles vs actual payments.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Expected Date</TableHead>
-                <TableHead>Amount Expected</TableHead>
-                <TableHead>Paid Date</TableHead>
-                <TableHead>Delay Days</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {dueHistory.map((due: any, index: number) => (
-                <TableRow key={index} className={due.status === 'Missed' ? 'bg-destructive/10' : ''}>
-                  <TableCell className="font-medium">{new Date(due.expectedDate).toLocaleDateString()}</TableCell>
-                  <TableCell>₹{due.amount.toLocaleString()}</TableCell>
-                  <TableCell>
-                    {due.paidDate ? new Date(due.paidDate).toLocaleDateString() : <span className="text-muted-foreground italic">N/A</span>}
-                  </TableCell>
-                  <TableCell>
-                    {due.delayDays > 0 ? (
-                      <span className="text-destructive font-medium">{due.delayDays} days</span>
-                    ) : (
-                      <span className="text-green-600">On time</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Badge 
-                      variant={due.status === 'Paid On Time' ? 'default' : 'outline'}
-                      className={
-                        due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200' :
-                        due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200' :
-                        due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200' : ''
-                      }
-                    >
-                      {due.status === 'Paid On Time' && <CheckCircle2 className="mr-1 h-3 w-3" />}
-                      {(due.status === 'Missed' || due.status === 'Paid Late') && <AlertCircle className="mr-1 h-3 w-3" />}
-                      {due.status}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {dueHistory.length === 0 && (
+          {/* Desktop Table View */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-6 text-muted-foreground">No due history generated.</TableCell>
+                  <TableHead>Expected Date</TableHead>
+                  <TableHead>Amount Expected</TableHead>
+                  <TableHead>Paid Date</TableHead>
+                  <TableHead>Delay Days</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {dueHistory.map((due: any, index: number) => (
+                  <TableRow key={index} className={due.status === 'Missed' ? 'bg-destructive/10' : ''}>
+                    <TableCell className="font-medium">{new Date(due.expectedDate).toLocaleDateString()}</TableCell>
+                    <TableCell>₹{due.amount.toLocaleString()}</TableCell>
+                    <TableCell>
+                      {due.paidDate ? new Date(due.paidDate).toLocaleDateString() : <span className="text-muted-foreground italic">N/A</span>}
+                    </TableCell>
+                    <TableCell>
+                      {due.delayDays > 0 ? (
+                        <span className="text-destructive font-medium">{due.delayDays} days</span>
+                      ) : (
+                        <span className="text-green-600">On time</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={due.status === 'Paid On Time' ? 'default' : 'outline'}
+                        className={
+                          due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200' :
+                            due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200' :
+                              due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200' : ''
+                        }
+                      >
+                        {due.status === 'Paid On Time' && <CheckCircle2 className="mr-1 h-3 w-3" />}
+                        {(due.status === 'Missed' || due.status === 'Paid Late') && <AlertCircle className="mr-1 h-3 w-3" />}
+                        {due.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {dueHistory.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-6 text-muted-foreground">No due history generated.</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile Card List View */}
+          <div className="grid grid-cols-1 gap-4 md:hidden">
+            {dueHistory.map((due: any, index: number) => (
+              <div key={index} className={`p-4 border rounded-lg space-y-3 bg-card shadow-sm ${due.status === 'Missed' ? 'border-destructive/30 bg-destructive/5' : ''}`}>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-xs text-foreground">
+                    Expected: {new Date(due.expectedDate).toLocaleDateString()}
+                  </span>
+                  <Badge
+                    variant={due.status === 'Paid On Time' ? 'default' : 'outline'}
+                    className={
+                      due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200 text-[10px]' :
+                        due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200 text-[10px]' :
+                          due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200 text-[10px]' : ''
+                    }
+                  >
+                    {due.status}
+                  </Badge>
+                </div>
+
+                <div className="space-y-1.5 pt-2 border-t border-dashed text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Amount Expected:</span>
+                    <span className="font-semibold">₹{due.amount.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Paid Date:</span>
+                    <span>
+                      {due.paidDate ? new Date(due.paidDate).toLocaleDateString() : <span className="text-muted-foreground italic">N/A</span>}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Delay:</span>
+                    <span>
+                      {due.delayDays > 0 ? (
+                        <span className="text-destructive font-semibold">{due.delayDays} days</span>
+                      ) : (
+                        <span className="text-green-600 font-semibold">On time</span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {dueHistory.length === 0 && (
+              <div className="text-center py-6 text-muted-foreground text-sm">No due history generated.</div>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -216,42 +275,74 @@ export function MemberDetails() {
           <CardDescription>All recorded payment transactions for this member.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Payment Date</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {(payments || []).length === 0 ? (
+          {/* Desktop Table View */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">No payments recorded.</TableCell>
+                  <TableHead>Payment Date</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Method</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
-              ) : (
-                payments.map((p: any) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">{new Date(p.date).toLocaleDateString()}</TableCell>
-                    <TableCell className="font-bold text-green-600">₹{Number(p.amount).toLocaleString()}</TableCell>
-                    <TableCell>{p.method}</TableCell>
-                    <TableCell>
-                      <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-green-100 text-green-700 border-green-200' : ''}>
-                        {p.status}
-                      </Badge>
-                    </TableCell>
+              </TableHeader>
+              <TableBody>
+                {(payments || []).length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">No payments recorded.</TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  payments.map((p: any) => (
+                    <TableRow key={p.id}>
+                      <TableCell className="font-medium">{new Date(p.date).toLocaleDateString()}</TableCell>
+                      <TableCell className="font-bold text-green-600">₹{Number(p.amount).toLocaleString()}</TableCell>
+                      <TableCell>{p.method}</TableCell>
+                      <TableCell>
+                        <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-green-100 text-green-700 border-green-200' : ''}>
+                          {p.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile Card List View */}
+          <div className="grid grid-cols-1 gap-4 md:hidden">
+            {(payments || []).map((p: any) => (
+              <div key={p.id} className="p-4 border rounded-lg space-y-3 bg-card shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-xs">
+                    Date: {new Date(p.date).toLocaleDateString()}
+                  </span>
+                  <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-green-100 text-green-700 border-green-200 text-[10px]' : ''}>
+                    {p.status}
+                  </Badge>
+                </div>
+                <div className="space-y-1.5 pt-2 border-t border-dashed text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Method:</span>
+                    <span className="font-semibold">{p.method}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Amount:</span>
+                    <span className="font-bold text-green-600">₹{Number(p.amount).toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {(payments || []).length === 0 && (
+              <div className="text-center py-6 text-muted-foreground text-sm">No payments recorded.</div>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      <PaymentModal 
-        isOpen={paymentModalOpen} 
-        onOpenChange={setPaymentModalOpen} 
+      <PaymentModal
+        isOpen={paymentModalOpen}
+        onOpenChange={setPaymentModalOpen}
         defaultMemberId={id}
         onSuccess={fetchMemberDetails}
       />

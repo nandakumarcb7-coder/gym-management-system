@@ -13,7 +13,6 @@ exports.Member = void 0;
 const typeorm_1 = require("typeorm");
 const gym_entity_1 = require("../../core/entities/gym.entity");
 const payment_entity_1 = require("../../fees/entities/payment.entity");
-const attendance_entity_1 = require("../../attendance/entities/attendance.entity");
 let Member = class Member {
     id;
     name;
@@ -29,9 +28,9 @@ let Member = class Member {
     lastPaymentDate;
     nextDueDate;
     gymId;
+    createdAt;
     gym;
     payments;
-    attendances;
 };
 exports.Member = Member;
 __decorate([
@@ -91,6 +90,10 @@ __decorate([
     __metadata("design:type", Number)
 ], Member.prototype, "gymId", void 0);
 __decorate([
+    (0, typeorm_1.CreateDateColumn)({ name: 'created_at' }),
+    __metadata("design:type", Date)
+], Member.prototype, "createdAt", void 0);
+__decorate([
     (0, typeorm_1.ManyToOne)(() => gym_entity_1.Gym, (gym) => gym.members, { onDelete: 'CASCADE' }),
     (0, typeorm_1.JoinColumn)({ name: 'gym_id' }),
     __metadata("design:type", gym_entity_1.Gym)
@@ -99,10 +102,6 @@ __decorate([
     (0, typeorm_1.OneToMany)(() => payment_entity_1.Payment, (payment) => payment.member),
     __metadata("design:type", Array)
 ], Member.prototype, "payments", void 0);
-__decorate([
-    (0, typeorm_1.OneToMany)(() => attendance_entity_1.Attendance, (attendance) => attendance.member),
-    __metadata("design:type", Array)
-], Member.prototype, "attendances", void 0);
 exports.Member = Member = __decorate([
     (0, typeorm_1.Entity)('members')
 ], Member);

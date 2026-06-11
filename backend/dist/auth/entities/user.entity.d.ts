@@ -5,5 +5,7 @@ export declare class User {
     password: string;
     gymId: number;
     gym: Gym;
+    resetToken: string | null;
+    resetTokenExpiry: Date | null;
     hashPassword(): Promise<void>;
 }

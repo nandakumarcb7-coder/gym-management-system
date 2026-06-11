@@ -13,4 +13,17 @@ export declare class AuthController {
         };
         message: string;
     }>;
+    forgotPassword(body: {
+        email: string;
+    }): Promise<{
+        success: boolean;
+        message: string;
+    }>;
+    resetPassword(body: {
+        token: string;
+        password: string;
+    }): Promise<{
+        success: boolean;
+        message: string;
+    }>;
 }

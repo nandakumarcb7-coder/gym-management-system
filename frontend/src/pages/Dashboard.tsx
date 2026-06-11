@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { Users, Dumbbell, CreditCard, AlertCircle, Package, TrendingUp, CheckCircle2 } from 'lucide-react';
+import { Users, Dumbbell, CreditCard, AlertCircle, Package, CheckCircle2 } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
 
@@ -36,7 +36,7 @@ export function Dashboard() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Members</CardTitle>
@@ -100,31 +100,56 @@ export function Dashboard() {
             <CardDescription>Latest 5 transactions recorded.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Member</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Method</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {stats.recentFees.map((fee: any) => (
-                  <TableRow key={fee.id}>
-                    <TableCell className="font-medium">{fee.memberName}</TableCell>
-                    <TableCell>{fee.plan}</TableCell>
-                    <TableCell>{fee.paymentMethod}</TableCell>
-                    <TableCell className="text-right font-bold text-green-600">₹{fee.amount}</TableCell>
-                  </TableRow>
-                ))}
-                {stats.recentFees.length === 0 && (
+            {/* Desktop Table View */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground">No recent payments.</TableCell>
+                    <TableHead>Member</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {stats.recentFees.map((fee: any) => (
+                    <TableRow key={fee.id}>
+                      <TableCell className="font-medium">{fee.memberName}</TableCell>
+                      <TableCell>{fee.plan}</TableCell>
+                      <TableCell>{fee.paymentMethod}</TableCell>
+                      <TableCell className="text-right font-bold text-green-600">₹{fee.amount}</TableCell>
+                    </TableRow>
+                  ))}
+                  {stats.recentFees.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center text-muted-foreground">No recent payments.</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Card List View */}
+            <div className="space-y-3 md:hidden">
+              {stats.recentFees.map((fee: any) => (
+                <div key={fee.id} className="p-3 border rounded-lg hover:bg-muted/50 transition-colors flex items-center justify-between">
+                  <div className="space-y-1">
+                    <p className="font-semibold text-sm">{fee.memberName}</p>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <span className="bg-muted px-1.5 py-0.5 rounded">{fee.plan}</span>
+                      <span>•</span>
+                      <span>{fee.paymentMethod}</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-bold text-sm text-green-600">₹{fee.amount}</span>
+                  </div>
+                </div>
+              ))}
+              {stats.recentFees.length === 0 && (
+                <p className="text-center text-sm text-muted-foreground py-4">No recent payments.</p>
+              )}
+            </div>
           </CardContent>
         </Card>
 

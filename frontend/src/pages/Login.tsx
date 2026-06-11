@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
 import { Button } from '../components/ui/button';
@@ -9,7 +10,7 @@ import { Dumbbell } from 'lucide-react';
 
 export function Login() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('admin@gym.com');
+  const [email, setEmail] = useState('nandakumarcb7@gmail.com');
   const [password, setPassword] = useState('password123');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -67,6 +68,9 @@ export function Login() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="password">Password</Label>
+              <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+                Forgot password?
+              </Link>
             </div>
             <Input 
               id="password" 

@@ -16,7 +16,6 @@ const member_entity_1 = require("../../members/entities/member.entity");
 const trainer_entity_1 = require("../../trainers/entities/trainer.entity");
 const payment_entity_1 = require("../../fees/entities/payment.entity");
 const product_entity_1 = require("../../products/entities/product.entity");
-const attendance_entity_1 = require("../../attendance/entities/attendance.entity");
 let Gym = class Gym {
     id;
     name;
@@ -25,7 +24,6 @@ let Gym = class Gym {
     trainers;
     payments;
     products;
-    attendances;
 };
 exports.Gym = Gym;
 __decorate([
@@ -56,10 +54,6 @@ __decorate([
     (0, typeorm_1.OneToMany)(() => product_entity_1.Product, (product) => product.gym),
     __metadata("design:type", Array)
 ], Gym.prototype, "products", void 0);
-__decorate([
-    (0, typeorm_1.OneToMany)(() => attendance_entity_1.Attendance, (attendance) => attendance.gym),
-    __metadata("design:type", Array)
-], Gym.prototype, "attendances", void 0);
 exports.Gym = Gym = __decorate([
     (0, typeorm_1.Entity)('gyms')
 ], Gym);

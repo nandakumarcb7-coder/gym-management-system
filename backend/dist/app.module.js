@@ -24,14 +24,17 @@ const members_module_1 = require("./members/members.module");
 const trainers_module_1 = require("./trainers/trainers.module");
 const fees_module_1 = require("./fees/fees.module");
 const products_module_1 = require("./products/products.module");
-const attendance_module_1 = require("./attendance/attendance.module");
+const reports_module_1 = require("./reports/reports.module");
 const core_module_1 = require("./core/core.module");
 const typeorm_2 = require("typeorm");
 const gym_entity_1 = require("./core/entities/gym.entity");
+const user_entity_1 = require("./auth/entities/user.entity");
 let AppModule = class AppModule {
     gymRepo;
-    constructor(gymRepo) {
+    userRepo;
+    constructor(gymRepo, userRepo) {
         this.gymRepo = gymRepo;
+        this.userRepo = userRepo;
     }
     async onModuleInit() {
         const defaultGym = await this.gymRepo.findOne({ where: { id: 1 } });
@@ -41,6 +44,15 @@ let AppModule = class AppModule {
                 name: 'Default Gym'
             });
             console.log('Seeded default gym with ID 1');
+        }
+        const defaultUser = await this.userRepo.findOne({ where: { username: 'nandakumarcb7@gmail.com' } });
+        if (!defaultUser) {
+            const user = new user_entity_1.User();
+            user.username = 'nandakumarcb7@gmail.com';
+            user.password = 'password123';
+            user.gymId = 1;
+            await this.userRepo.save(user);
+            console.log('Seeded default admin user: nandakumarcb7@gmail.com');
         }
     }
 };
@@ -52,16 +64,22 @@ exports.AppModule = AppModule = __decorate([
             typeorm_1.TypeOrmModule.forRootAsync({
                 imports: [config_1.ConfigModule],
                 inject: [config_1.ConfigService],
-                useFactory: (configService) => ({
-                    type: 'postgres',
-                    host: configService.get('DB_HOST', 'localhost'),
-                    port: configService.get('DB_PORT', 5432),
-                    username: configService.get('DB_USER', 'postgres'),
-                    password: configService.get('DB_PASS', 'newpassword123'),
-                    database: configService.get('DB_NAME', 'gymdb'),
-                    autoLoadEntities: true,
-                    synchronize: true,
-                }),
+                useFactory: (configService) => {
+                    const dbUrl = configService.get('DATABASE_URL');
+                    return {
+                        type: 'postgres',
+                        ...(dbUrl ? { url: dbUrl } : {
+                            host: configService.get('DB_HOST', 'localhost'),
+                            port: configService.get('DB_PORT', 5432),
+                            username: configService.get('DB_USER', 'postgres'),
+                            password: configService.get('DB_PASS', 'admin123'),
+                            database: configService.get('DB_NAME', 'gym_db'),
+                        }),
+                        ssl: dbUrl ? { rejectUnauthorized: false } : undefined,
+                        autoLoadEntities: true,
+                        synchronize: true,
+                    };
+                },
             }),
             auth_module_1.AuthModule,
             dashboard_module_1.DashboardModule,
@@ -69,13 +87,16 @@ exports.AppModule = AppModule = __decorate([
             trainers_module_1.TrainersModule,
             fees_module_1.FeesModule,
             products_module_1.ProductsModule,
-            attendance_module_1.AttendanceModule,
-            core_module_1.CoreModule
+            reports_module_1.ReportsModule,
+            core_module_1.CoreModule,
+            typeorm_1.TypeOrmModule.forFeature([user_entity_1.User, gym_entity_1.Gym])
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
     }),
     __param(0, (0, typeorm_1.InjectRepository)(gym_entity_1.Gym)),
-    __metadata("design:paramtypes", [typeorm_2.Repository])
+    __param(1, (0, typeorm_1.InjectRepository)(user_entity_1.User)),
+    __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository])
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

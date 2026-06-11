@@ -20,6 +20,12 @@ export class User {
   @JoinColumn({ name: 'gym_id' })
   gym: Gym;
 
+  @Column({ type: 'varchar', nullable: true })
+  resetToken: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  resetTokenExpiry: Date | null;
+
   @BeforeInsert()
   @BeforeUpdate()
   async hashPassword() {
