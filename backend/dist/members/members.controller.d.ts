@@ -9,37 +9,18 @@ export declare class MembersController {
     }>;
     getOverdueMembers(): Promise<{
         success: boolean;
-        data: {
-            delayDays: number;
-            missedBillingCycles: number;
-            totalPendingAmount: number;
-            overdueSinceDate: string;
-            id: number;
-            name: string;
-            gender: string;
-            age: number;
-            phone: string;
-            email: string;
-            address: string;
-            plan: string;
-            joinDate: string;
-            expiryDate: string;
-            status: string;
-            lastPaymentDate: string;
-            nextDueDate: string;
-            gymId: number;
-            createdAt: Date;
-            gym: import("../core/entities/gym.entity").Gym;
-            payments: import("../fees/entities/payment.entity").Payment[];
-        }[];
+        data: any[];
     }>;
     getMemberDetails(id: string): Promise<{
         success: boolean;
         data: {
             financialSummary: {
+                planAmount: number;
                 totalPaid: number;
                 totalPending: number;
-                missedBillingCycles: number;
+                currentStatus: "Paid" | "Partially Paid" | "Unpaid";
+                cycleStart: string;
+                cycleEnd: string;
             };
             dueHistory: any[];
             id: number;
@@ -54,6 +35,8 @@ export declare class MembersController {
             expiryDate: string;
             status: string;
             lastPaymentDate: string;
+            monthlyAmount: number;
+            registrationFee: number;
             nextDueDate: string;
             gymId: number;
             createdAt: Date;

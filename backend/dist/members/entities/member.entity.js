@@ -26,6 +26,8 @@ let Member = class Member {
     expiryDate;
     status;
     lastPaymentDate;
+    monthlyAmount;
+    registrationFee;
     nextDueDate;
     gymId;
     createdAt;
@@ -81,6 +83,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'date', name: 'last_payment_date', nullable: true }),
     __metadata("design:type", String)
 ], Member.prototype, "lastPaymentDate", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 10, scale: 2, name: 'monthly_amount', nullable: true }),
+    __metadata("design:type", Number)
+], Member.prototype, "monthlyAmount", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 10, scale: 2, name: 'registration_fee', nullable: true }),
+    __metadata("design:type", Number)
+], Member.prototype, "registrationFee", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'date', name: 'next_due_date', nullable: true }),
     __metadata("design:type", String)

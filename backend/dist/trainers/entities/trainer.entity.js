@@ -21,6 +21,7 @@ let Trainer = class Trainer {
     email;
     specialty;
     profilePhoto;
+    status;
     gymId;
     gym;
 };
@@ -57,6 +58,10 @@ __decorate([
     (0, typeorm_1.Column)({ name: 'profile_photo', nullable: true }),
     __metadata("design:type", String)
 ], Trainer.prototype, "profilePhoto", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: 'Active' }),
+    __metadata("design:type", String)
+], Trainer.prototype, "status", void 0);
 __decorate([
     (0, typeorm_1.Column)({ name: 'gym_id' }),
     __metadata("design:type", Number)

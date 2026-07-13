@@ -2,72 +2,36 @@ import { ReportsService } from './reports.service';
 export declare class ReportsController {
     private readonly reportsService;
     constructor(reportsService: ReportsService);
-    getMemberJoins(filter: string, startDate?: string, endDate?: string): Promise<{
+    getMembersReport(status?: string): Promise<{
         success: boolean;
-        summary: {
-            totalNew: number;
-            active: number;
-            expired: number;
-        };
-        trends: {
-            month: string;
-            count: number;
-        }[];
-        data: {
-            id: number;
-            name: string;
-            joinDate: string;
-            plan: string;
-            status: string;
-        }[];
+        data: import("../members/entities/member.entity").Member[];
     }>;
-    getFeesReport(filter: string, startDate?: string, endDate?: string): Promise<{
+    getRevenueReport(period?: string, startDate?: string, endDate?: string): Promise<{
         success: boolean;
+        period: string;
+        rangeStart: string;
+        rangeEnd: string;
         summary: {
-            totalCollected: number;
-            totalPending: number;
+            cash: number;
+            upi: number;
+            card: number;
+            bank: number;
+            totalRevenue: number;
         };
         trends: {
+            monthQueryKey: string;
             month: string;
             revenue: number;
         }[];
         data: {
             id: number;
+            memberId: number | null;
             name: string;
+            phone: string;
             paymentDate: string;
             amount: number;
             method: string;
             status: string;
-        }[];
-    }>;
-    getOverdueReport(): Promise<{
-        success: boolean;
-        summary: {
-            count: number;
-            totalPending: number;
-            avgDelayDays: number;
-        };
-        data: {
-            id: number;
-            name: string;
-            dueDate: string;
-            delayDays: number;
-            pendingAmount: number;
-            riskLevel: "Low" | "Medium" | "High";
-        }[];
-    }>;
-    getGrowthAnalytics(): Promise<{
-        success: boolean;
-        metrics: {
-            memberGrowthPct: number;
-            revenueGrowthPct: number;
-            memberLossPct: number;
-            expiredCount: number;
-        };
-        trends: {
-            month: string;
-            members: number;
-            revenue: number;
         }[];
     }>;
 }

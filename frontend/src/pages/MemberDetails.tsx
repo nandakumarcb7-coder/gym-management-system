@@ -17,6 +17,9 @@ export function MemberDetails() {
 
   useEffect(() => {
     fetchMemberDetails();
+    const handleDataUpdate = () => fetchMemberDetails();
+    window.addEventListener('gym-data-updated', handleDataUpdate);
+    return () => window.removeEventListener('gym-data-updated', handleDataUpdate);
   }, [id]);
 
   const fetchMemberDetails = async () => {
@@ -137,22 +140,39 @@ export function MemberDetails() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="flex justify-between items-center border-b pb-2">
-                <p className="text-muted-foreground text-sm">Total Paid Amount</p>
-                <p className="font-bold text-lg text-green-600">₹{financialSummary.totalPaid.toLocaleString()}</p>
+                <p className="text-muted-foreground text-sm">Plan Amount</p>
+                <p className="font-bold text-lg">₹{(financialSummary.planAmount || 0).toLocaleString()}</p>
               </div>
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="text-muted-foreground text-sm">Total Pending</p>
-                  {financialSummary.missedBillingCycles > 0 && (
-                    <p className="text-xs text-destructive opacity-80">{financialSummary.missedBillingCycles} missed cycle(s)</p>
-                  )}
-                </div>
+              <div className="flex justify-between items-center border-b pb-2">
+                <p className="text-muted-foreground text-sm">Total Paid</p>
+                <p className="font-bold text-lg text-green-600">₹{(financialSummary.totalPaid || 0).toLocaleString()}</p>
+              </div>
+              <div className="flex justify-between items-center border-b pb-2">
+                <p className="text-muted-foreground text-sm">Remaining Due</p>
                 <p className={`font-bold text-2xl ${financialSummary.totalPending > 0 ? 'text-destructive' : 'text-foreground'}`}>
-                  ₹{financialSummary.totalPending.toLocaleString()}
+                  ₹{(financialSummary.totalPending || 0).toLocaleString()}
                 </p>
               </div>
+              <div className="flex justify-between items-center">
+                <p className="text-muted-foreground text-sm">Current Status</p>
+                <Badge 
+                  className={financialSummary.currentStatus === 'Paid' 
+                    ? 'bg-green-500 text-white border-transparent' 
+                    : financialSummary.currentStatus === 'Partially Paid' 
+                      ? 'bg-yellow-500 text-white border-transparent' 
+                      : 'bg-red-500 text-white border-transparent'}
+                >
+                  {financialSummary.currentStatus || 'N/A'}
+                </Badge>
+              </div>
+              {financialSummary.cycleStart && financialSummary.cycleEnd && (
+                <div className="flex justify-between items-center pt-2 border-t text-xs text-muted-foreground">
+                  <span>Billing Cycle</span>
+                  <span className="font-medium">{new Date(financialSummary.cycleStart).toLocaleDateString()} - {new Date(financialSummary.cycleEnd).toLocaleDateString()}</span>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -172,6 +192,7 @@ export function MemberDetails() {
                 <TableRow>
                   <TableHead>Expected Date</TableHead>
                   <TableHead>Amount Expected</TableHead>
+                  <TableHead>Amount Paid</TableHead>
                   <TableHead>Paid Date</TableHead>
                   <TableHead>Delay Days</TableHead>
                   <TableHead>Status</TableHead>
@@ -182,6 +203,7 @@ export function MemberDetails() {
                   <TableRow key={index} className={due.status === 'Missed' ? 'bg-destructive/10' : ''}>
                     <TableCell className="font-medium">{new Date(due.expectedDate).toLocaleDateString()}</TableCell>
                     <TableCell>₹{due.amount.toLocaleString()}</TableCell>
+                    <TableCell className="font-semibold text-green-600">₹{(due.amountPaid || 0).toLocaleString()}</TableCell>
                     <TableCell>
                       {due.paidDate ? new Date(due.paidDate).toLocaleDateString() : <span className="text-muted-foreground italic">N/A</span>}
                     </TableCell>
@@ -198,7 +220,8 @@ export function MemberDetails() {
                         className={
                           due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200' :
                             due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200' :
-                              due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200' : ''
+                              due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200' :
+                                due.status === 'Partially Paid' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' : ''
                         }
                       >
                         {due.status === 'Paid On Time' && <CheckCircle2 className="mr-1 h-3 w-3" />}
@@ -230,7 +253,8 @@ export function MemberDetails() {
                     className={
                       due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200 text-[10px]' :
                         due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200 text-[10px]' :
-                          due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200 text-[10px]' : ''
+                          due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200 text-[10px]' :
+                            due.status === 'Partially Paid' ? 'bg-yellow-100 text-yellow-700 border-yellow-200 text-[10px]' : ''
                     }
                   >
                     {due.status}
@@ -241,6 +265,10 @@ export function MemberDetails() {
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Amount Expected:</span>
                     <span className="font-semibold">₹{due.amount.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Amount Paid:</span>
+                    <span className="font-semibold text-green-600">₹{(due.amountPaid || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Paid Date:</span>

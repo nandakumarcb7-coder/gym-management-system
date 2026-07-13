@@ -18,6 +18,19 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const payment_entity_1 = require("./entities/payment.entity");
 const member_entity_1 = require("../members/entities/member.entity");
+const plan_config_1 = require("../utils/plan-config");
+const payment_calculator_1 = require("../utils/payment-calculator");
+function formatDateStr(d) {
+    if (!d)
+        return '';
+    const date = new Date(d);
+    if (isNaN(date.getTime()))
+        return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
 let FeesService = class FeesService {
     paymentRepo;
     memberRepo;
@@ -31,7 +44,7 @@ let FeesService = class FeesService {
             const payments = await this.paymentRepo.find({
                 where: { gymId: this.DEFAULT_GYM_ID },
                 relations: ['member'],
-                order: { date: 'DESC' }
+                order: { date: 'DESC', id: 'DESC' }
             });
             return { success: true, data: payments };
         }
@@ -98,27 +111,58 @@ let FeesService = class FeesService {
     }
     async markAsPaid(memberId, amount, method) {
         try {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
             const member = await this.memberRepo.findOne({ where: { id: memberId, gymId: this.DEFAULT_GYM_ID } });
             if (!member)
                 throw new common_1.NotFoundException({ success: false, message: 'Member not found' });
-            const date = new Date().toISOString().split('T')[0];
-            const nextDue = new Date();
-            nextDue.setDate(nextDue.getDate() + 28);
-            const nextDueDate = nextDue.toISOString().split('T')[0];
-            const payment = this.paymentRepo.create({
-                memberId,
-                amount,
-                method,
-                date,
-                nextDueDate,
-                status: 'Paid',
-                gymId: this.DEFAULT_GYM_ID
+            const existingPayments = await this.paymentRepo.find({
+                where: { memberId: member.id, status: (0, typeorm_2.In)(['Paid', 'Partially Paid']) }
             });
-            await this.paymentRepo.save(payment);
+            const financials = (0, payment_calculator_1.calculateMemberFinancials)(member, existingPayments, today);
+            const remainingDue = financials.remainingDue;
+            const cyclePrice = financials.planAmount;
+            const cycleStartStr = financials.cycleStart;
+            const effectiveDueDate = financials.dueDate;
+            const isFirstPayment = existingPayments.length === 0;
+            const date = isFirstPayment ? member.joinDate : (0, payment_calculator_1.formatDate)(today);
+            const partialPayment = existingPayments.find(p => p.date >= cycleStartStr &&
+                p.date <= effectiveDueDate &&
+                Number(p.amount) < Number(p.expectedAmount));
+            let payment;
+            if (partialPayment) {
+                const newTotalAmount = Number(partialPayment.amount) + amount;
+                partialPayment.amount = newTotalAmount;
+                partialPayment.method = method;
+                partialPayment.date = date;
+                partialPayment.status = newTotalAmount < cyclePrice ? 'Partially Paid' : 'Paid';
+                payment = await this.paymentRepo.save(partialPayment);
+            }
+            else {
+                payment = this.paymentRepo.create({
+                    memberId,
+                    amount,
+                    method,
+                    date,
+                    nextDueDate: effectiveDueDate,
+                    status: amount < remainingDue ? 'Partially Paid' : 'Paid',
+                    expectedAmount: cyclePrice,
+                    gymId: this.DEFAULT_GYM_ID
+                });
+                await this.paymentRepo.save(payment);
+            }
             member.lastPaymentDate = date;
-            member.nextDueDate = nextDueDate;
-            if (member.status !== 'Active') {
+            if (amount >= remainingDue) {
+                const planKey = member.plan || 'Monthly';
+                const config = plan_config_1.PLAN_CONFIG[planKey] || plan_config_1.PLAN_CONFIG['Monthly'];
+                const nextDueNew = new Date(effectiveDueDate);
+                nextDueNew.setDate(nextDueNew.getDate() + config.durationDays);
+                member.nextDueDate = (0, payment_calculator_1.formatDate)(nextDueNew);
+                member.expiryDate = member.nextDueDate;
+            }
+            if (member.status === 'Inactive' && amount >= remainingDue) {
                 member.status = 'Active';
+                member.joinDate = date;
             }
             await this.memberRepo.save(member);
             return { success: true, data: payment, message: 'Payment marked as paid' };
@@ -127,6 +171,46 @@ let FeesService = class FeesService {
             if (error instanceof common_1.NotFoundException)
                 throw error;
             throw new common_1.InternalServerErrorException({ success: false, message: 'Failed to mark payment as paid' });
+        }
+    }
+    async getDueMembers() {
+        try {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const members = await this.memberRepo.find({
+                where: {
+                    gymId: this.DEFAULT_GYM_ID,
+                    status: (0, typeorm_2.In)(['Active', 'Inactive']),
+                },
+                relations: ['payments']
+            });
+            const dueMembers = [];
+            for (const member of members) {
+                const existingPayments = (member.payments || []).filter(p => p.status === 'Paid' || p.status === 'Partially Paid');
+                const financials = (0, payment_calculator_1.calculateMemberFinancials)(member, existingPayments, today);
+                const todayStr = (0, payment_calculator_1.formatDate)(today);
+                if (financials.status !== 'Paid' && todayStr >= financials.dueDate) {
+                    dueMembers.push({
+                        id: member.id,
+                        name: member.name,
+                        phone: member.phone,
+                        plan: member.plan,
+                        totalFee: financials.planAmount,
+                        paidAmount: financials.totalPaid,
+                        remainingDue: financials.remainingDue,
+                        nextDueDate: financials.dueDate,
+                        delayDays: financials.daysOverdue,
+                        status: financials.status === 'Partially Paid' ? 'Partially Paid' : 'Unpaid',
+                        isRegistrationPending: financials.isRegistrationPending || false
+                    });
+                }
+            }
+            dueMembers.sort((a, b) => b.delayDays - a.delayDays);
+            return { success: true, data: dueMembers };
+        }
+        catch (error) {
+            console.error('Failed to calculate dues:', error);
+            throw new common_1.InternalServerErrorException({ success: false, message: 'Failed to fetch due members' });
         }
     }
 };

@@ -7,6 +7,10 @@ export declare class FeesController {
         success: boolean;
         data: Payment[];
     }>;
+    getDues(): Promise<{
+        success: boolean;
+        data: any[];
+    }>;
     findOne(id: string): Promise<{
         success: boolean;
         data: Payment;
@@ -22,7 +26,7 @@ export declare class FeesController {
         method: string;
     }): Promise<{
         success: boolean;
-        data: Payment;
+        data: any;
         message: string;
     }>;
     update(id: string, updatePaymentDto: Partial<Payment>): Promise<{

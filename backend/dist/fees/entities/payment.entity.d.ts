@@ -6,7 +6,9 @@ export declare class Payment {
     method: string;
     date: string;
     nextDueDate: string;
+    expectedAmount: number;
     status: string;
+    type: string;
     memberId: number;
     member: Member;
     gymId: number;

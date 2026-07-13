@@ -30,7 +30,11 @@ export declare class FeesService {
     }>;
     markAsPaid(memberId: number, amount: number, method: string): Promise<{
         success: boolean;
-        data: Payment;
+        data: any;
         message: string;
+    }>;
+    getDueMembers(): Promise<{
+        success: boolean;
+        data: any[];
     }>;
 }

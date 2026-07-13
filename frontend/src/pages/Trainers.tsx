@@ -35,7 +35,8 @@ export function Trainers() {
     phone: '',
     email: '',
     specialty: '',
-    profilePhoto: ''
+    profilePhoto: '',
+    status: 'Active'
   });
 
   // Delete State
@@ -45,6 +46,44 @@ export function Trainers() {
   useEffect(() => {
     fetchTrainers();
   }, []);
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 300;
+        const MAX_HEIGHT = 300;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.7); // compress to 70% quality
+        setFormData(prev => ({ ...prev, profilePhoto: dataUrl }));
+      };
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const fetchTrainers = async () => {
     try {
@@ -61,7 +100,7 @@ export function Trainers() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Final validations
     if (formData.phone.length !== 10) {
       setPhoneError('Phone number must be exactly 10 digits');
@@ -80,10 +119,10 @@ export function Trainers() {
     try {
       if (editingTrainer) {
         await api.put(`/trainers/${editingTrainer.id}`, dataToSend);
-        toast({ title: 'Success', description: 'Trainer updated successfully' });
+        toast({ title: 'Success', description: 'Trainer updated successfully', variant: 'success' });
       } else {
         await api.post('/trainers', dataToSend);
-        toast({ title: 'Success', description: 'Trainer added successfully' });
+        toast({ title: 'Success', description: 'Trainer added successfully', variant: 'success' });
       }
       setIsModalOpen(false);
       setEditingTrainer(null);
@@ -106,7 +145,8 @@ export function Trainers() {
       phone: trainer.phone,
       email: trainer.email || '',
       specialty: trainer.specialty || '',
-      profilePhoto: trainer.profilePhoto || ''
+      profilePhoto: trainer.profilePhoto || '',
+      status: trainer.status || 'Active'
     });
     setPhoneError('');
     setEmailError('');
@@ -123,7 +163,7 @@ export function Trainers() {
     try {
       await api.delete(`/trainers/${trainerToDelete}`);
       setTrainers(trainers.filter(t => t.id !== trainerToDelete));
-      toast({ title: 'Success', description: 'Trainer deleted successfully' });
+      toast({ title: 'Deleted', description: 'Trainer deleted successfully', variant: 'destructive' });
     } catch (error) {
       toast({ title: 'Error', description: 'Failed to delete trainer', variant: 'destructive' });
     } finally {
@@ -140,7 +180,8 @@ export function Trainers() {
       phone: '',
       email: '',
       specialty: '',
-      profilePhoto: ''
+      profilePhoto: '',
+      status: 'Active'
     });
     setPhoneError('');
     setEmailError('');
@@ -165,7 +206,7 @@ export function Trainers() {
               <UserPlus className="mr-2 h-4 w-4" /> Add New Trainer
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[450px]">
+          <DialogContent className="sm:max-w-[450px] max-h-[85vh] overflow-y-auto pr-6">
             <DialogHeader>
               <DialogTitle>{editingTrainer ? 'Edit Trainer' : 'Add New Trainer'}</DialogTitle>
             </DialogHeader>
@@ -173,20 +214,20 @@ export function Trainers() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2 col-span-2">
                   <Label htmlFor="t-name">Full Name</Label>
-                  <Input 
-                    id="t-name" 
-                    value={formData.name} 
-                    onChange={(e) => setFormData({...formData, name: e.target.value})} 
-                    required 
+                  <Input
+                    id="t-name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="t-gender">Gender</Label>
-                  <select 
+                  <select
                     id="t-gender"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring"
                     value={formData.gender}
-                    onChange={(e) => setFormData({...formData, gender: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   >
                     <option>Male</option>
                     <option>Female</option>
@@ -195,72 +236,106 @@ export function Trainers() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="t-age">Age</Label>
-                  <Input 
-                    id="t-age" 
-                    type="number" 
-                    value={formData.age} 
-                    onChange={(e) => setFormData({...formData, age: e.target.value})} 
-                    required 
-                  />
-                </div>
-                <div className="space-y-2 col-span-2">
-                  <Label htmlFor="t-specialty">Specialty</Label>
-                  <Input 
-                    id="t-specialty" 
-                    placeholder="e.g. Bodybuilding, Yoga, CrossFit"
-                    value={formData.specialty} 
-                    onChange={(e) => setFormData({...formData, specialty: e.target.value})} 
+                  <Input
+                    id="t-age"
+                    type="number"
+                    value={formData.age}
+                    onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+                    required
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="t-specialty">Specialty</Label>
+                  <Input
+                    id="t-specialty"
+                    placeholder="e.g. Bodybuilding, Yoga, CrossFit"
+                    value={formData.specialty}
+                    onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="t-status">Status</Label>
+                  <select
+                    id="t-status"
+                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring"
+                    value={formData.status}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  >
+                    <option>Active</option>
+                    <option>Inactive</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="t-phone">Phone</Label>
-                  <Input 
-                    id="t-phone" 
+                  <Input
+                    id="t-phone"
                     inputMode="numeric"
                     pattern="[0-9]*"
                     placeholder="10-digit number"
-                    value={formData.phone} 
+                    value={formData.phone}
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '');
                       if (value.length > 10) return;
-                      setFormData({...formData, phone: value});
+                      setFormData({ ...formData, phone: value });
                       if (value.length !== 10) {
                         setPhoneError('Phone number must be exactly 10 digits');
                       } else {
                         setPhoneError('');
                       }
-                    }} 
-                    required 
+                    }}
+                    required
                   />
                   {phoneError && <p className="text-xs text-destructive font-medium mt-1">{phoneError}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="t-email">Email</Label>
-                  <Input 
-                    id="t-email" 
-                    type="email" 
+                  <Input
+                    id="t-email"
+                    type="email"
                     placeholder="trainer@example.com"
-                    value={formData.email} 
+                    value={formData.email}
                     onChange={(e) => {
                       const value = e.target.value;
-                      setFormData({...formData, email: value});
+                      setFormData({ ...formData, email: value });
                       if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
                         setEmailError('Enter a valid email address');
                       } else {
                         setEmailError('');
                       }
-                    }} 
+                    }}
                   />
                   {emailError && <p className="text-xs text-destructive font-medium mt-1">{emailError}</p>}
                 </div>
                 <div className="space-y-2 col-span-2">
-                  <Label htmlFor="t-photo">Profile Photo URL</Label>
-                  <Input 
-                    id="t-photo" 
-                    placeholder="https://example.com/photo.jpg"
-                    value={formData.profilePhoto} 
-                    onChange={(e) => setFormData({...formData, profilePhoto: e.target.value})} 
-                  />
+                  <Label htmlFor="t-photo">Profile Photo</Label>
+                  <div className="flex items-center gap-4 border rounded-md p-3 bg-muted/20">
+                    <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden border flex-shrink-0">
+                      {formData.profilePhoto ? (
+                        <img src={formData.profilePhoto} alt="Preview" className="h-full w-full object-cover" />
+                      ) : (
+                        <User className="h-8 w-8 text-primary" />
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <Input
+                        id="t-photo"
+                        type="file"
+                        accept="image/*"
+                        className="cursor-pointer text-xs"
+                        onChange={handlePhotoUpload}
+                        key={formData.profilePhoto ? 'has-photo' : 'no-photo'}
+                      />
+                      {formData.profilePhoto && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, profilePhoto: '' }))}
+                          className="text-xs text-destructive hover:underline font-medium block"
+                        >
+                          Remove Photo
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
               <DialogFooter>
@@ -282,81 +357,93 @@ export function Trainers() {
       </div>
 
       {/* Desktop Table View */}
-      <Card className="hidden md:block">
+      <Card className="hidden md:block overflow-hidden">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[100px]">ID</TableHead>
-                <TableHead>Trainer</TableHead>
-                <TableHead>Specialty</TableHead>
-                <TableHead>Gender & Age</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
+          <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
+            <Table>
+              <TableHeader className="sticky top-0 bg-muted/80 backdrop-blur-md z-10 shadow-sm border-b">
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10">Loading trainers...</TableCell>
+                  <TableHead className="w-[100px] text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">ID</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Trainer</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Specialty</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Gender & Age</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Contact</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Status</TableHead>
+                  <TableHead className="text-right text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Actions</TableHead>
                 </TableRow>
-              ) : trainers.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                    <Dumbbell className="mx-auto h-10 w-10 mb-2 opacity-20" />
-                    No trainers found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                trainers.map((trainer) => (
-                  <TableRow key={trainer.id}>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
-                      TR-{trainer.id.toString().padStart(3, '0')}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <TrainerAvatar name={trainer.name} src={trainer.profilePhoto} />
-                        <div className="font-medium">{trainer.name}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm font-medium">{trainer.specialty || 'General Training'}</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">{trainer.gender}, {trainer.age} yrs</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center text-xs">
-                          <Phone className="h-3 w-3 mr-1 opacity-50" /> {trainer.phone}
-                        </div>
-                        {trainer.email && (
-                          <div className="flex items-center text-xs">
-                            <Mail className="h-3 w-3 mr-1 opacity-50" /> {trainer.email}
-                          </div>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(trainer)}>
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDeleteClick(trainer.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-10">Loading trainers...</TableCell>
+                  </TableRow>
+                ) : trainers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
+                      <Dumbbell className="mx-auto h-10 w-10 mb-2 opacity-20" />
+                      No trainers found.
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  trainers.map((trainer) => (
+                    <TableRow key={trainer.id} className="hover:bg-muted/30">
+                      <TableCell className="font-mono text-xs text-muted-foreground py-[18px] px-6">
+                        {trainer.id.toString().padStart(3, '0')}
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <div className="flex items-center gap-3">
+                          <TrainerAvatar name={trainer.name} src={trainer.profilePhoto} />
+                          <div className="font-medium">{trainer.name}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <div className="text-sm font-medium">{trainer.specialty || 'General Training'}</div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <div className="text-sm">{trainer.gender}, {trainer.age} yrs</div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center text-xs">
+                            <Phone className="h-3 w-3 mr-1 opacity-50" /> {trainer.phone}
+                          </div>
+                          {trainer.email && (
+                            <div className="flex items-center text-xs">
+                              <Mail className="h-3 w-3 mr-1 opacity-50" /> {trainer.email}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <Badge 
+                          className={trainer.status === 'Active' 
+                            ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent' 
+                            : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent'}
+                        >
+                          {trainer.status || 'Active'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right py-[18px] px-6">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="icon" onClick={() => handleEdit(trainer)}>
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(trainer.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
       {/* Mobile Card List View */}
-      <div className="grid grid-cols-1 gap-4 md:hidden">
+      <div className="grid grid-cols-1 gap-6 md:hidden max-h-[calc(100vh-340px)] overflow-y-auto p-1 pb-4">
         {loading ? (
           <Card>
             <CardContent className="py-10 text-center text-muted-foreground">
@@ -376,11 +463,20 @@ export function Trainers() {
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-muted-foreground">
-                    TR-{trainer.id.toString().padStart(3, '0')}
+                    {trainer.id.toString().padStart(3, '0')}
                   </span>
-                  <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
-                    {trainer.specialty || 'General Training'}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
+                      {trainer.specialty || 'General Training'}
+                    </Badge>
+                    <Badge 
+                      className={trainer.status === 'Active' 
+                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent text-xs' 
+                        : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent text-xs'}
+                    >
+                      {trainer.status || 'Active'}
+                    </Badge>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-3">

@@ -20,6 +20,7 @@ const member_entity_1 = require("../members/entities/member.entity");
 const trainer_entity_1 = require("../trainers/entities/trainer.entity");
 const payment_entity_1 = require("../fees/entities/payment.entity");
 const product_entity_1 = require("../products/entities/product.entity");
+const payment_calculator_1 = require("../utils/payment-calculator");
 let DashboardService = class DashboardService {
     memberRepo;
     trainerRepo;
@@ -38,79 +39,80 @@ let DashboardService = class DashboardService {
             const totalTrainers = await this.trainerRepo.count({ where: { gymId: this.DEFAULT_GYM_ID } });
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            const todayStr = today.toISOString().split('T')[0];
-            const dueMembers = await this.memberRepo.find({
-                where: { gymId: this.DEFAULT_GYM_ID, status: 'Active' }
+            const allActiveMembers = await this.memberRepo.find({
+                where: { gymId: this.DEFAULT_GYM_ID, status: (0, typeorm_2.In)(['Active', 'Inactive']) },
+                relations: ['payments']
             });
-            const pendingDuesList = dueMembers.filter(m => {
-                let effectiveDueDate = m.nextDueDate;
-                if (!effectiveDueDate) {
-                    if (m.expiryDate) {
-                        effectiveDueDate = m.expiryDate;
-                    }
-                    else if (m.joinDate) {
-                        const d = new Date(m.joinDate);
-                        d.setDate(d.getDate() + 28);
-                        effectiveDueDate = d.toISOString().split('T')[0];
-                    }
+            let pendingDuesCount = 0;
+            let pendingDuesAmount = 0;
+            const feeDueMembers = [];
+            for (const member of allActiveMembers) {
+                const memberPayments = (member.payments || []).filter(p => p.status === 'Paid' || p.status === 'Partially Paid');
+                const financials = (0, payment_calculator_1.calculateMemberFinancials)(member, memberPayments, today);
+                const todayStr = (0, payment_calculator_1.formatDate)(today);
+                if (financials.status !== 'Paid' && todayStr >= financials.dueDate) {
+                    pendingDuesCount++;
+                    pendingDuesAmount += financials.remainingDue;
+                    feeDueMembers.push({
+                        id: member.id,
+                        name: member.name,
+                        phone: member.phone,
+                        plan: member.plan,
+                        totalFee: financials.planAmount,
+                        paidAmount: financials.totalPaid,
+                        remainingDue: financials.remainingDue,
+                        nextDueDate: financials.dueDate,
+                        daysLate: financials.daysOverdue,
+                        status: financials.status,
+                        isRegistrationPending: financials.isRegistrationPending || false
+                    });
                 }
-                return effectiveDueDate && effectiveDueDate <= todayStr;
+            }
+            feeDueMembers.sort((a, b) => b.daysLate - a.daysLate);
+            const now = new Date();
+            const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const startOfMonthStr = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            const endOfMonthStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+            const newMembers = await this.memberRepo.find({
+                where: {
+                    gymId: this.DEFAULT_GYM_ID,
+                    joinDate: (0, typeorm_2.Between)(startOfMonthStr, endOfMonthStr)
+                }
             });
-            const pendingDuesCount = pendingDuesList.length;
-            const currentMonthStr = new Date().toISOString().slice(0, 7);
+            const newMembersThisMonth = newMembers.length;
+            const registrationFeesCollectedThisMonth = newMembers.reduce((sum, m) => sum + (m.registrationFee ? Number(m.registrationFee) : 0), 0);
             const payments = await this.paymentRepo.find({
                 where: { gymId: this.DEFAULT_GYM_ID },
                 relations: ['member'],
-                order: { date: 'DESC' }
+                order: { date: 'DESC', id: 'DESC' }
             });
             const feeCollectedThisMonth = payments
                 .filter(p => p.date && p.date.startsWith(currentMonthStr))
                 .reduce((sum, p) => sum + Number(p.amount), 0);
             const products = await this.productRepo.find({ where: { gymId: this.DEFAULT_GYM_ID } });
             const supplementStockValue = products.reduce((sum, p) => sum + (p.stock * Number(p.price)), 0);
-            const newMembersThisMonth = await this.memberRepo.count({
-                where: { gymId: this.DEFAULT_GYM_ID }
-            });
             const recentFees = payments.slice(0, 5).map(f => ({
                 id: f.id,
                 memberName: f.member ? f.member.name : 'Unknown',
                 plan: f.member ? f.member.plan : 'N/A',
                 paymentMethod: f.method,
                 amount: f.amount,
-                date: f.date
+                date: f.date,
+                type: f.type
             }));
-            const feeDueMembers = pendingDuesList.map(m => {
-                let effectiveDueDate = m.nextDueDate;
-                if (!effectiveDueDate) {
-                    if (m.expiryDate)
-                        effectiveDueDate = m.expiryDate;
-                    else if (m.joinDate) {
-                        const d = new Date(m.joinDate);
-                        d.setDate(d.getDate() + 28);
-                        effectiveDueDate = d.toISOString().split('T')[0];
-                    }
-                }
-                const dueDate = new Date(effectiveDueDate);
-                const diffTime = Math.abs(today.getTime() - dueDate.getTime());
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                return {
-                    id: m.id,
-                    name: m.name,
-                    phone: m.phone,
-                    plan: m.plan,
-                    nextDueDate: effectiveDueDate,
-                    daysLate: effectiveDueDate === todayStr ? 0 : diffDays
-                };
-            });
             return {
                 success: true,
                 data: {
                     activeMembers,
                     totalTrainers,
                     feeCollectedThisMonth,
-                    pendingDues: { count: pendingDuesCount, amount: pendingDuesCount * 500 },
+                    pendingDues: { count: pendingDuesCount, amount: pendingDuesAmount },
                     supplementStockValue,
                     newMembersThisMonth,
+                    registrationFeesCollectedThisMonth,
                     recentFees,
                     feeDueMembers
                 }
@@ -128,43 +130,32 @@ let DashboardService = class DashboardService {
             const threeDaysLater = new Date(today);
             threeDaysLater.setDate(today.getDate() + 3);
             const members = await this.memberRepo.find({
-                where: { gymId: this.DEFAULT_GYM_ID, status: 'Active' }
+                where: { gymId: this.DEFAULT_GYM_ID, status: 'Active' },
+                relations: ['payments']
             });
-            const notifications = members
-                .filter(m => {
-                let effectiveDueDate = m.nextDueDate || m.expiryDate;
-                if (!effectiveDueDate && m.joinDate) {
-                    const d = new Date(m.joinDate);
-                    d.setDate(d.getDate() + 28);
-                    effectiveDueDate = d.toISOString().split('T')[0];
+            const notifications = [];
+            for (const m of members) {
+                const memberPayments = (m.payments || []).filter(p => p.status === 'Paid' || p.status === 'Partially Paid');
+                const financials = (0, payment_calculator_1.calculateMemberFinancials)(m, memberPayments, today);
+                const dueDate = new Date(financials.dueDate);
+                if (dueDate > today && dueDate <= threeDaysLater) {
+                    const diffTime = dueDate.getTime() - today.getTime();
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    let message = `${m.name} fee due in ${diffDays} days`;
+                    if (diffDays === 1)
+                        message = `${m.name} fee due tomorrow`;
+                    notifications.push({
+                        id: m.id,
+                        memberId: m.id,
+                        memberName: m.name,
+                        message,
+                        daysRemaining: diffDays,
+                        dueDate: financials.dueDate,
+                        status: financials.status,
+                        remainingDue: financials.remainingDue,
+                    });
                 }
-                if (!effectiveDueDate)
-                    return false;
-                const dueDate = new Date(effectiveDueDate);
-                return dueDate > today && dueDate <= threeDaysLater;
-            })
-                .map(m => {
-                let effectiveDueDate = m.nextDueDate || m.expiryDate;
-                if (!effectiveDueDate && m.joinDate) {
-                    const d = new Date(m.joinDate);
-                    d.setDate(d.getDate() + 28);
-                    effectiveDueDate = d.toISOString().split('T')[0];
-                }
-                const dueDate = new Date(effectiveDueDate);
-                const diffTime = dueDate.getTime() - today.getTime();
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                let message = `${m.name} fee due in ${diffDays} days`;
-                if (diffDays === 1)
-                    message = `${m.name} fee due tomorrow`;
-                return {
-                    id: m.id,
-                    memberId: m.id,
-                    memberName: m.name,
-                    message,
-                    daysRemaining: diffDays,
-                    dueDate: effectiveDueDate
-                };
-            });
+            }
             return { success: true, data: notifications };
         }
         catch (error) {

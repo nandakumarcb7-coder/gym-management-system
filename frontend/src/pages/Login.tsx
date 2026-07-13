@@ -5,13 +5,14 @@ import { api } from '../services/api';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export function Login() {
   const { login } = useAuth();
   const [email, setEmail] = useState('nandakumarcb7@gmail.com');
   const [password, setPassword] = useState('password123');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -35,58 +36,108 @@ export function Login() {
   };
 
   return (
-    <Card className="w-full shadow-lg">
-      <CardHeader className="space-y-1 text-center pb-8">
-        <div className="flex justify-center mb-4">
-          <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center">
-            <Dumbbell className="h-6 w-6 text-primary" />
+    <div className="w-full max-w-md px-4 py-8">
+      {/* Simple, premium entrance animation for the main card */}
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full bg-white border border-zinc-200/80 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] p-8 md:p-10"
+      >
+        <div className="space-y-6">
+          {/* Header branding */}
+          <div className="text-center space-y-2">
+            <div className="inline-flex h-11 w-11 rounded-xl bg-zinc-900 flex items-center justify-center mb-2 shadow-sm">
+              <Dumbbell className="h-5 w-5 text-white" />
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+              Welcome back
+            </h1>
+            <p className="text-sm text-zinc-500">
+              Sign in to access your admin dashboard
+            </p>
           </div>
-        </div>
-        <CardTitle className="text-2xl font-bold tracking-tight">Welcome back</CardTitle>
-        <CardDescription>
-          Enter your credentials to access the gym admin panel
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+
           {error && (
-            <div className="p-3 bg-destructive/15 text-destructive text-sm rounded-md font-medium">
+            <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-xs rounded-xl font-medium text-center">
               {error}
             </div>
           )}
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input 
-              id="email" 
-              type="email" 
-              placeholder="admin@gym.com" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required 
-            />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-              <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
-                Forgot password?
-              </Link>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Email Address */}
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-medium text-zinc-600">
+                Email Address
+              </Label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+                  <Mail className="h-4 w-4" />
+                </div>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="admin@gym.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full bg-zinc-50 border border-zinc-200/80 text-zinc-900 placeholder:text-zinc-400 pl-10 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 rounded-xl h-11 transition-all"
+                />
+              </div>
             </div>
-            <Input 
-              id="password" 
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required 
-            />
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button className="w-full" type="submit" disabled={isLoading}>
-            {isLoading ? 'Signing in...' : 'Sign in'}
-          </Button>
-        </CardFooter>
-      </form>
-    </Card>
+
+            {/* Password */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-xs font-medium text-zinc-600">
+                  Password
+                </Label>
+                <Link to="/forgot-password" className="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors">
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+                  <Lock className="h-4 w-4" />
+                </div>
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full bg-zinc-50 border border-zinc-200/80 text-zinc-900 pl-10 pr-10 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 rounded-xl h-11 transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Submit Button */}
+            <div className="pt-2">
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-zinc-900 hover:bg-zinc-800 text-zinc-50 font-medium h-11 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2 border-0 active:scale-[0.98]"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="animate-spin h-4 w-4 mr-2" />
+                    Signing in...
+                  </>
+                ) : (
+                  'Sign In'
+                )}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </motion.div>
+    </div>
   );
 }

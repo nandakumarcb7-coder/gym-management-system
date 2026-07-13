@@ -24,6 +24,9 @@ let FeesController = class FeesController {
     findAll() {
         return this.feesService.findAll();
     }
+    getDues() {
+        return this.feesService.getDueMembers();
+    }
     findOne(id) {
         return this.feesService.findOne(+id);
     }
@@ -47,6 +50,12 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], FeesController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('dues'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], FeesController.prototype, "getDues", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),

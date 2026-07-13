@@ -47,9 +47,12 @@ export function Members() {
     email: '',
     address: '',
     plan: 'Monthly',
+    monthlyAmount: '',
     joinDate: new Date().toISOString().split('T')[0],
     expiryDate: calculateExpiry(new Date().toISOString().split('T')[0], 'Monthly'),
-    status: 'Active'
+    status: 'Active',
+    registrationFee: '',
+    isPaid: false
   });
 
   // Deletion Modal States
@@ -91,20 +94,24 @@ export function Members() {
     setIsSaving(true);
     const dataToSend = {
       ...formData,
-      age: parseInt(formData.age)
+      age: parseInt(formData.age),
+      monthlyAmount: formData.monthlyAmount ? parseFloat(formData.monthlyAmount) : null,
+      registrationFee: formData.registrationFee ? parseFloat(formData.registrationFee) : null,
+      isPaid: formData.isPaid
     };
     try {
       if (editingMember) {
         await api.put(`/members/${editingMember.id}`, dataToSend);
-        toast({ title: 'Success', description: 'Member updated successfully' });
+        toast({ title: 'Success', description: 'Member updated successfully', variant: 'success' });
       } else {
         await api.post('/members', dataToSend);
-        toast({ title: 'Success', description: 'Member added successfully' });
+        toast({ title: 'Success', description: 'Member added successfully', variant: 'success' });
       }
       setIsModalOpen(false);
       setEditingMember(null);
       resetForm();
       fetchMembers();
+      window.dispatchEvent(new Event('gym-data-updated'));
     } catch (error: any) {
       const errMsg = error?.response?.data?.message || 'Failed to save member';
       toast({ title: 'Error', description: errMsg, variant: 'destructive' });
@@ -123,9 +130,12 @@ export function Members() {
       email: member.email || '',
       address: member.address || '',
       plan: member.plan,
+      monthlyAmount: member.monthlyAmount !== null && member.monthlyAmount !== undefined ? member.monthlyAmount.toString() : '',
       joinDate: member.joinDate,
       expiryDate: member.expiryDate,
-      status: member.status
+      status: member.status,
+      registrationFee: member.registrationFee !== null && member.registrationFee !== undefined ? member.registrationFee.toString() : '',
+      isPaid: false
     });
     setPhoneError('');
     setEmailError('');
@@ -142,7 +152,8 @@ export function Members() {
     try {
       await api.delete(`/members/${memberToDelete}`);
       setMembers(members.filter(m => m.id !== memberToDelete));
-      toast({ title: 'Success', description: 'Member deleted successfully' });
+      toast({ title: 'Deleted', description: 'Member deleted successfully', variant: 'destructive' });
+      window.dispatchEvent(new Event('gym-data-updated'));
     } catch (error) {
       toast({ title: 'Error', description: 'Failed to delete member', variant: 'destructive' });
     } finally {
@@ -160,9 +171,12 @@ export function Members() {
       email: '',
       address: '',
       plan: 'Monthly',
+      monthlyAmount: '',
       joinDate: new Date().toISOString().split('T')[0],
       expiryDate: calculateExpiry(new Date().toISOString().split('T')[0], 'Monthly'),
-      status: 'Active'
+      status: 'Active',
+      registrationFee: '',
+      isPaid: false
     });
     setPhoneError('');
     setEmailError('');
@@ -187,7 +201,7 @@ export function Members() {
               <UserPlus className="mr-2 h-4 w-4" /> Add New Member
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto pr-6">
             <DialogHeader>
               <DialogTitle>{editingMember ? 'Edit Member' : 'Add New Member'}</DialogTitle>
             </DialogHeader>
@@ -206,7 +220,7 @@ export function Members() {
                   <Label htmlFor="gender">Gender</Label>
                   <select
                     id="gender"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
                     value={formData.gender}
                     onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   >
@@ -231,7 +245,6 @@ export function Members() {
                     id="phone"
                     inputMode="numeric"
                     pattern="[0-9]*"
-                    //placeholder="10-digit number"
                     value={formData.phone}
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '');
@@ -248,23 +261,17 @@ export function Members() {
                   {phoneError && <p className="text-xs text-destructive font-medium mt-1">{phoneError}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    //placeholder="user@example.com"
-                    value={formData.email}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      setFormData({ ...formData, email: value });
-                      if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                        setEmailError('Enter a valid email address');
-                      } else {
-                        setEmailError('');
-                      }
-                    }}
-                  />
-                  {emailError && <p className="text-xs text-destructive font-medium mt-1">{emailError}</p>}
+                  <Label htmlFor="status">Status</Label>
+                  <select
+                    id="status"
+                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    value={formData.status}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  >
+                    <option>Active</option>
+                    <option>Expired</option>
+                    <option>Inactive</option>
+                  </select>
                 </div>
                 <div className="space-y-2 col-span-2">
                   <Label htmlFor="address">Address</Label>
@@ -274,11 +281,11 @@ export function Members() {
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 col-span-2">
                   <Label htmlFor="plan">Plan</Label>
                   <select
                     id="plan"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
                     value={formData.plan}
                     onChange={(e) => {
                       const newPlan = e.target.value;
@@ -293,17 +300,24 @@ export function Members() {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
-                  <select
-                    id="status"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  >
-                    <option>Active</option>
-                    <option>Expired</option>
-                    <option>Inactive</option>
-                  </select>
+                  <Label htmlFor="registrationFee">Registration Fee</Label>
+                  <Input
+                    id="registrationFee"
+                    type="number"
+                    placeholder="Optional"
+                    value={formData.registrationFee}
+                    onChange={(e) => setFormData({ ...formData, registrationFee: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="monthlyAmount">Amount ({formData.plan})</Label>
+                  <Input
+                    id="monthlyAmount"
+                    type="number"
+                    placeholder="Custom fee (optional)"
+                    value={formData.monthlyAmount}
+                    onChange={(e) => setFormData({ ...formData, monthlyAmount: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="joinDate">Join Date</Label>
@@ -330,6 +344,20 @@ export function Members() {
                     required
                   />
                 </div>
+                {(!editingMember || (editingMember && editingMember.status === 'Inactive')) && (
+                  <div className="flex items-center space-x-2 pt-4 col-span-2">
+                    <input
+                      type="checkbox"
+                      id="isPaid"
+                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                      checked={formData.isPaid}
+                      onChange={(e) => setFormData({ ...formData, isPaid: e.target.checked })}
+                    />
+                    <Label htmlFor="isPaid" className="text-sm font-semibold cursor-pointer select-none">
+                      Paid (Mark initial fee as paid)
+                    </Label>
+                  </div>
+                )}
               </div>
               <DialogFooter>
                 <Button type="submit" className="w-full" disabled={isSaving || !!phoneError || !!emailError}>
@@ -375,80 +403,86 @@ export function Members() {
       </div>
 
       {/* Desktop Table View */}
-      <Card className="hidden md:block">
+      <Card className="hidden md:block overflow-hidden">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[80px]">ID</TableHead>
-                <TableHead>Member Details</TableHead>
-                <TableHead>Gender & Age</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
+          <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
+            <Table>
+              <TableHeader className="sticky top-0 bg-muted/80 backdrop-blur-md z-10 shadow-sm border-b">
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                    Loading members...
-                  </TableCell>
+                  <TableHead className="w-[80px] text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">ID</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Member Details</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Gender & Age</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Contact</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Plan</TableHead>
+                  <TableHead className="text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Status</TableHead>
+                  <TableHead className="text-right text-xs font-bold tracking-wider text-muted-foreground uppercase py-4 px-6 bg-transparent">Actions</TableHead>
                 </TableRow>
-              ) : members.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                    No members found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                members.map((member) => (
-                  <TableRow key={member.id}>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
-                      #{member.id.toString().padStart(4, '0')}
-                    </TableCell>
-                    <TableCell>
-                      <Link to={`/members/${member.id}`} className="font-medium text-primary hover:underline hover:text-blue-600 transition-colors">
-                        {member.name}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">Joined: {new Date(member.joinDate).toLocaleDateString()}</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">{member.gender}, {member.age} yrs</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm font-medium">{member.phone}</div>
-                      <div className="text-xs text-muted-foreground">{member.email || 'No email'}</div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{member.plan}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={member.status === 'Active' ? 'default' : 'destructive'}>
-                        {member.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(member)}>
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(member.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
+                      Loading members...
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : members.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
+                      No members found.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  members.map((member) => (
+                    <TableRow key={member.id} className="hover:bg-muted/30">
+                      <TableCell className="font-mono text-xs text-muted-foreground py-[18px] px-6">
+                        {member.id.toString().padStart(4, '0')}
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <Link to={`/members/${member.id}`} className="font-medium text-primary hover:underline hover:text-blue-600 transition-colors">
+                          {member.name}
+                        </Link>
+                        <div className="text-xs text-muted-foreground">Joined: {new Date(member.joinDate).toLocaleDateString()}</div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <div className="text-sm">{member.gender}, {member.age} yrs</div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <div className="text-sm font-medium">{member.phone}</div>
+                        <div className="text-xs text-muted-foreground">{member.email || 'No email'}</div>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <Badge variant="outline">{member.plan}</Badge>
+                      </TableCell>
+                      <TableCell className="py-[18px] px-6">
+                        <Badge 
+                          className={member.status === 'Active' 
+                            ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent' 
+                            : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent'}
+                        >
+                          {member.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right py-[18px] px-6">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="icon" onClick={() => handleEdit(member)}>
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(member.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
       {/* Mobile Card List View */}
-      <div className="grid grid-cols-1 gap-4 md:hidden">
+      <div className="grid grid-cols-1 gap-6 md:hidden max-h-[calc(100vh-340px)] overflow-y-auto p-1 pb-4">
         {loading ? (
           <Card>
             <CardContent className="py-10 text-center text-muted-foreground">
@@ -467,9 +501,13 @@ export function Members() {
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-muted-foreground">
-                    #{member.id.toString().padStart(4, '0')}
+                    {member.id.toString().padStart(4, '0')}
                   </span>
-                  <Badge variant={member.status === 'Active' ? 'default' : 'destructive'}>
+                  <Badge 
+                    className={member.status === 'Active' 
+                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent' 
+                      : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent'}
+                  >
                     {member.status}
                   </Badge>
                 </div>

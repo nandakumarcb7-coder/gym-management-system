@@ -40,7 +40,12 @@ export function AdminLayout() {
     if (token) {
       fetchNotifications();
       const interval = setInterval(fetchNotifications, 60000); // Refresh every minute
-      return () => clearInterval(interval);
+      const handleDataUpdate = () => fetchNotifications();
+      window.addEventListener('gym-data-updated', handleDataUpdate);
+      return () => {
+        clearInterval(interval);
+        window.removeEventListener('gym-data-updated', handleDataUpdate);
+      };
     }
   }, [token]);
 
@@ -53,7 +58,7 @@ export function AdminLayout() {
     { name: 'Members', path: '/members', icon: Users },
     { name: 'Trainers', path: '/trainers', icon: Dumbbell },
     { name: 'Fees & Dues', path: '/fees', icon: CreditCard },
-    { name: 'Supplements', path: '/supplements', icon: Package },
+    // { name: 'Supplements', path: '/supplements', icon: Package },
     { name: 'Reports', path: '/reports', icon: BarChart3 },
   ];
 
@@ -156,20 +161,35 @@ export function AdminLayout() {
                 </Button>
               </div>
 
-              <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+              <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
                 {navItems.map((item) => {
                   const isActive = location.pathname.startsWith(item.path);
                   return (
-                    <Link key={item.path} to={item.path} onClick={() => setIsMobileMenuOpen(false)}>
-                      <div
-                        className={`flex items-center px-4 py-3 rounded-md transition-colors ${isActive
-                          ? 'bg-primary/10 text-primary font-medium'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    <Link key={item.path} to={item.path} onClick={() => setIsMobileMenuOpen(false)} className="relative block group rounded-lg">
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeNavMobile"
+                          className="absolute inset-0 bg-primary/10 border border-primary/20 backdrop-blur-md rounded-lg"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                      <motion.div
+                        className={`relative z-10 flex items-center px-4 py-3 rounded-lg transition-colors ${isActive
+                          ? 'text-primary font-semibold'
+                          : 'text-muted-foreground group-hover:text-foreground group-hover:bg-muted/40'
                           }`}
+                        whileHover={{ x: 4 }}
+                        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                       >
-                        <item.icon className={`h-5 w-5 mr-3 ${isActive ? 'text-primary' : ''}`} />
+                        <motion.span
+                          className="flex items-center mr-3"
+                          whileHover={{ scale: 1.1, rotate: 5 }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                        >
+                          <item.icon className={`h-5 w-5 ${isActive ? 'text-primary' : ''}`} />
+                        </motion.span>
                         {item.name}
-                      </div>
+                      </motion.div>
                     </Link>
                   );
                 })}
@@ -197,20 +217,35 @@ export function AdminLayout() {
           <h1 className="font-bold text-lg text-primary tracking-tight">GYM ADMIN</h1>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const isActive = location.pathname.startsWith(item.path);
             return (
-              <Link key={item.path} to={item.path}>
-                <div
-                  className={`flex items-center px-4 py-3 rounded-md transition-colors ${isActive
-                    ? 'bg-primary/10 text-primary font-medium'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              <Link key={item.path} to={item.path} className="relative block group rounded-lg">
+                {isActive && (
+                  <motion.div
+                    layoutId="activeNavDesktop"
+                    className="absolute inset-0 bg-primary/10 border border-primary/20 backdrop-blur-md rounded-lg"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <motion.div
+                  className={`relative z-10 flex items-center px-4 py-3 rounded-lg transition-colors ${isActive
+                    ? 'text-primary font-semibold'
+                    : 'text-muted-foreground group-hover:text-foreground group-hover:bg-muted/40'
                     }`}
+                  whileHover={{ x: 4 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                 >
-                  <item.icon className={`h-5 w-5 mr-3 ${isActive ? 'text-primary' : ''}`} />
+                  <motion.span
+                    className="flex items-center mr-3"
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                  >
+                    <item.icon className={`h-5 w-5 ${isActive ? 'text-primary' : ''}`} />
+                  </motion.span>
                   {item.name}
-                </div>
+                </motion.div>
               </Link>
             );
           })}

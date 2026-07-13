@@ -22,6 +22,7 @@ export declare class DashboardService {
             };
             supplementStockValue: number;
             newMembersThisMonth: number;
+            registrationFeesCollectedThisMonth: number;
             recentFees: {
                 id: number;
                 memberName: string;
@@ -29,26 +30,13 @@ export declare class DashboardService {
                 paymentMethod: string;
                 amount: number;
                 date: string;
+                type: string;
             }[];
-            feeDueMembers: {
-                id: number;
-                name: string;
-                phone: string;
-                plan: string;
-                nextDueDate: string;
-                daysLate: number;
-            }[];
+            feeDueMembers: any[];
         };
     }>;
     getNotifications(): Promise<{
         success: boolean;
-        data: {
-            id: number;
-            memberId: number;
-            memberName: string;
-            message: string;
-            daysRemaining: number;
-            dueDate: string;
-        }[];
+        data: any[];
     }>;
 }

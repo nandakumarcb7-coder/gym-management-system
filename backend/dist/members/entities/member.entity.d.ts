@@ -13,6 +13,8 @@ export declare class Member {
     expiryDate: string;
     status: string;
     lastPaymentDate: string;
+    monthlyAmount: number;
+    registrationFee: number;
     nextDueDate: string;
     gymId: number;
     createdAt: Date;

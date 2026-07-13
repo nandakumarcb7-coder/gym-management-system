@@ -27,6 +27,9 @@ export class Trainer {
   @Column({ name: 'profile_photo', nullable: true })
   profilePhoto: string;
 
+  @Column({ default: 'Active' })
+  status: string;
+
   @Column({ name: 'gym_id' })
   gymId: number;
 

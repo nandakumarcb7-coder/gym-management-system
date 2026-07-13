@@ -8,6 +8,7 @@ export declare class Trainer {
     email: string;
     specialty: string;
     profilePhoto: string;
+    status: string;
     gymId: number;
     gym: Gym;
 }

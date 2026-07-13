@@ -19,8 +19,14 @@ export class Payment {
   @Column({ type: 'date', name: 'next_due_date', nullable: true })
   nextDueDate: string;
 
+  @Column({ type: 'decimal', precision: 10, scale: 2, name: 'expected_amount', nullable: true })
+  expectedAmount: number;
+
   @Column({ default: 'Paid' })
   status: string; // Paid, Pending
+
+  @Column({ default: 'Membership' })
+  type: string; // Membership, Registration
 
   @Column({ name: 'member_id' })
   memberId: number;

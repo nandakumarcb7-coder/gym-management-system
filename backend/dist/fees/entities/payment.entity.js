@@ -19,7 +19,9 @@ let Payment = class Payment {
     method;
     date;
     nextDueDate;
+    expectedAmount;
     status;
+    type;
     memberId;
     member;
     gymId;
@@ -47,9 +49,17 @@ __decorate([
     __metadata("design:type", String)
 ], Payment.prototype, "nextDueDate", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 10, scale: 2, name: 'expected_amount', nullable: true }),
+    __metadata("design:type", Number)
+], Payment.prototype, "expectedAmount", void 0);
+__decorate([
     (0, typeorm_1.Column)({ default: 'Paid' }),
     __metadata("design:type", String)
 ], Payment.prototype, "status", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: 'Membership' }),
+    __metadata("design:type", String)
+], Payment.prototype, "type", void 0);
 __decorate([
     (0, typeorm_1.Column)({ name: 'member_id' }),
     __metadata("design:type", Number)

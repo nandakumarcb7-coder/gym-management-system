@@ -12,12 +12,13 @@ const typeorm_1 = require("@nestjs/typeorm");
 const members_service_1 = require("./members.service");
 const members_controller_1 = require("./members.controller");
 const member_entity_1 = require("./entities/member.entity");
+const payment_entity_1 = require("../fees/entities/payment.entity");
 let MembersModule = class MembersModule {
 };
 exports.MembersModule = MembersModule;
 exports.MembersModule = MembersModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([member_entity_1.Member])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([member_entity_1.Member, payment_entity_1.Payment])],
         providers: [members_service_1.MembersService],
         controllers: [members_controller_1.MembersController],
         exports: [members_service_1.MembersService]

@@ -1,18 +1,15 @@
 import { Injectable, NotFoundException, InternalServerErrorException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, LessThan } from 'typeorm';
+import { Repository, Like, LessThan, Not, In } from 'typeorm';
 import { Member } from './entities/member.entity';
+import { Payment } from '../fees/entities/payment.entity';
 import { PLAN_CONFIG, OVERDUE_THRESHOLD_DAYS } from '../utils/plan-config';
+import { calculateMemberFinancials, formatDate } from '../utils/payment-calculator';
 
 function calculateExpiry(joinDateStr: string, plan: string): string {
   const date = new Date(joinDateStr);
-  if (plan === 'Monthly') {
-    date.setDate(date.getDate() + 30);
-  } else if (plan === 'Quarterly') {
-    date.setDate(date.getDate() + 120);
-  } else if (plan === 'Yearly') {
-    date.setDate(date.getDate() + 365);
-  }
+  const config = PLAN_CONFIG[plan] || PLAN_CONFIG['Monthly'];
+  date.setDate(date.getDate() + config.durationDays);
   return date.toISOString().split('T')[0];
 }
 
@@ -23,12 +20,14 @@ export class MembersService {
   constructor(
     @InjectRepository(Member)
     private readonly memberRepo: Repository<Member>,
+    @InjectRepository(Payment)
+    private readonly paymentRepo: Repository<Payment>,
   ) {}
 
   async findAll(query?: { search?: string, sort?: string }) {
     try {
       const { search, sort } = query || {};
-      const where: any = { gymId: this.DEFAULT_GYM_ID };
+      const where: any = { gymId: this.DEFAULT_GYM_ID, status: Not('Deleted') };
 
       if (search) {
         where.name = Like(`%${search}%`);
@@ -60,9 +59,9 @@ export class MembersService {
     }
   }
 
-  async create(createMemberDto: Partial<Member>) {
+  async create(createMemberDto: Partial<Member> & { isPaid?: boolean }) {
     try {
-      const { phone, email, plan, joinDate } = createMemberDto;
+      const { phone, email, plan, joinDate, isPaid } = createMemberDto;
 
       // Phone Validation
       if (!phone || !/^\d{10}$/.test(phone)) {
@@ -80,18 +79,42 @@ export class MembersService {
       const targetPlan = plan || 'Monthly';
       const expiryDate = calculateExpiry(validatedJoinDate, targetPlan);
 
-      const nextDue = new Date(validatedJoinDate);
-      nextDue.setDate(nextDue.getDate() + 28);
-      const nextDueDate = nextDue.toISOString().split('T')[0];
+      // Always set the due date to the plan's expiry date.
+      const nextDueDate = expiryDate;
+
+      // Remove isPaid from DTO before saving to Member table
+      const { isPaid: _, ...memberData } = createMemberDto;
+
+      const targetStatus = isPaid ? 'Active' : 'Inactive';
 
       const member = this.memberRepo.create({
-        ...createMemberDto,
+        ...memberData,
+        status: targetStatus,
         joinDate: validatedJoinDate,
         expiryDate,
         nextDueDate,
         gymId: this.DEFAULT_GYM_ID,
       });
       const savedMember = await this.memberRepo.save(member);
+
+      // If isPaid is true, create a payment record for the Registration Fee
+      if (isPaid) {
+        const regFee = savedMember.registrationFee ? Number(savedMember.registrationFee) : 0;
+
+        const payment = this.paymentRepo.create({
+          memberId: savedMember.id,
+          amount: regFee,
+          method: 'Cash',
+          date: validatedJoinDate,
+          nextDueDate: nextDueDate,
+          status: 'Paid',
+          expectedAmount: regFee,
+          type: 'Registration',
+          gymId: this.DEFAULT_GYM_ID
+        });
+        await this.paymentRepo.save(payment);
+      }
+
       return { success: true, data: savedMember, message: 'Member created successfully' };
     } catch (error) {
       if (error instanceof BadRequestException) throw error;
@@ -106,6 +129,10 @@ export class MembersService {
       if (!member) throw new NotFoundException({ success: false, message: 'Member not found' });
 
       const { phone, email, plan, joinDate } = updateMemberDto;
+      const isPaid = (updateMemberDto as any).isPaid;
+      if (isPaid !== undefined) {
+        delete (updateMemberDto as any).isPaid;
+      }
 
       // Phone Validation
       if (phone !== undefined) {
@@ -125,7 +152,33 @@ export class MembersService {
       if (plan || joinDate) {
         const targetPlan = plan || member.plan;
         const targetJoinDate = joinDate || member.joinDate;
-        updateMemberDto.expiryDate = calculateExpiry(targetJoinDate, targetPlan);
+        const newExpiry = calculateExpiry(targetJoinDate, targetPlan);
+        updateMemberDto.expiryDate = newExpiry;
+        updateMemberDto.nextDueDate = newExpiry;
+      }
+
+      if (isPaid && member.status === 'Inactive') {
+        const regFee = member.registrationFee ? Number(member.registrationFee) : 0;
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        const payment = this.paymentRepo.create({
+          memberId: member.id,
+          amount: regFee,
+          method: 'Cash',
+          date: todayStr,
+          nextDueDate: updateMemberDto.nextDueDate || member.nextDueDate,
+          status: 'Paid',
+          expectedAmount: regFee,
+          type: 'Registration',
+          gymId: this.DEFAULT_GYM_ID
+        });
+        await this.paymentRepo.save(payment);
+
+        updateMemberDto.status = 'Active';
+        updateMemberDto.joinDate = todayStr;
+        const newExpiry = calculateExpiry(todayStr, plan || member.plan);
+        updateMemberDto.expiryDate = newExpiry;
+        updateMemberDto.nextDueDate = newExpiry;
       }
 
       await this.memberRepo.update(id, updateMemberDto);
@@ -139,8 +192,10 @@ export class MembersService {
 
   async remove(id: number) {
     try {
-      const result = await this.memberRepo.delete({ id, gymId: this.DEFAULT_GYM_ID });
-      if (result.affected === 0) throw new NotFoundException({ success: false, message: 'Member not found' });
+      const member = await this.memberRepo.findOne({ where: { id, gymId: this.DEFAULT_GYM_ID } });
+      if (!member) throw new NotFoundException({ success: false, message: 'Member not found' });
+
+      await this.memberRepo.remove(member);
       return { success: true, message: 'Member deleted successfully' };
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
@@ -151,39 +206,38 @@ export class MembersService {
   async getOverdueMembers() {
     try {
       const today = new Date();
-      const thresholdDate = new Date();
-      thresholdDate.setDate(today.getDate() - OVERDUE_THRESHOLD_DAYS);
-      const thresholdDateString = thresholdDate.toISOString().split('T')[0];
+      today.setHours(0, 0, 0, 0);
 
       const members = await this.memberRepo.find({
         where: {
           gymId: this.DEFAULT_GYM_ID,
-          nextDueDate: LessThan(thresholdDateString),
           status: 'Active'
         }
       });
 
-      const overdueMembers = members.map(member => {
-        const nextDue = new Date(member.nextDueDate);
-        const delayDays = Math.floor((today.getTime() - nextDue.getTime()) / (1000 * 3600 * 24));
-        
-        const planKey = member.plan || 'Monthly';
-        const config = PLAN_CONFIG[planKey] || PLAN_CONFIG['Monthly'];
-        
-        const missedBillingCycles = Math.ceil(delayDays / config.durationDays) || 1;
-        const totalPendingAmount = missedBillingCycles * config.price;
+      const overdueMembers: any[] = [];
 
-        const overdueSinceDate = new Date(nextDue);
-        overdueSinceDate.setDate(overdueSinceDate.getDate() + OVERDUE_THRESHOLD_DAYS);
+      for (const member of members) {
+        const memberPayments = await this.paymentRepo.find({
+          where: { memberId: member.id, status: In(['Paid', 'Partially Paid']) }
+        });
 
-        return {
-          ...member,
-          delayDays,
-          missedBillingCycles,
-          totalPendingAmount,
-          overdueSinceDate: overdueSinceDate.toISOString().split('T')[0]
-        };
-      }).sort((a, b) => b.delayDays - a.delayDays);
+        const financials = calculateMemberFinancials(member, memberPayments, today);
+
+        if (financials.status !== 'Paid' && financials.daysOverdue >= OVERDUE_THRESHOLD_DAYS) {
+          overdueMembers.push({
+            ...member,
+            delayDays: financials.daysOverdue,
+            totalPendingAmount: financials.remainingDue,
+            totalFee: financials.planAmount,
+            paidAmount: financials.totalPaid,
+            paymentStatus: financials.status,
+            isRegistrationPending: financials.isRegistrationPending || false
+          });
+        }
+      }
+
+      overdueMembers.sort((a, b) => b.delayDays - a.delayDays);
 
       return { success: true, data: overdueMembers };
     } catch (error) {
@@ -201,27 +255,15 @@ export class MembersService {
 
       if (!member) throw new NotFoundException({ success: false, message: 'Member not found' });
 
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
       const planKey = member.plan || 'Monthly';
       const config = PLAN_CONFIG[planKey] || PLAN_CONFIG['Monthly'];
 
-      let totalPaid = 0;
-      member.payments?.forEach(p => {
-        if (p.status === 'Paid') {
-           totalPaid += Number(p.amount);
-        }
-      });
-
-      let missedBillingCycles = 0;
-      let totalPending = 0;
-
-      const today = new Date();
-      const nextDue = new Date(member.nextDueDate);
-      const delayDays = Math.floor((today.getTime() - nextDue.getTime()) / (1000 * 3600 * 24));
-      
-      if (delayDays > 0) {
-        missedBillingCycles = Math.ceil(delayDays / config.durationDays) || 1;
-        totalPending = missedBillingCycles * config.price;
-      }
+      // Use shared calculator for current cycle financials
+      const allPayments = (member.payments || []).filter(p => p.status === 'Paid' || p.status === 'Partially Paid');
+      const financials = calculateMemberFinancials(member, allPayments, today);
 
       // Generating Due History
       const dueHistory: any[] = [];
@@ -229,18 +271,16 @@ export class MembersService {
       let currentCycleDate = new Date(joinDate);
       let cycleCount = 0;
 
-      // We only generate history up to the next due date, or today if overdue
-      const historyEndDate = delayDays > 0 ? today : nextDue;
+      const historyEndDate = financials.daysOverdue > 0 ? today : new Date(financials.dueDate);
 
       // Sort payments by date to match them to cycles
-      const sortedPayments = [...(member.payments || [])]
-        .filter(p => p.status === 'Paid')
+      const sortedPayments = [...allPayments]
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
       let paymentIndex = 0;
 
       while (currentCycleDate <= historyEndDate || cycleCount === 0) {
-        const expectedStr = currentCycleDate.toISOString().split('T')[0];
+        const expectedStr = formatDate(currentCycleDate);
         
         let cyclePayment: any = null;
         if (paymentIndex < sortedPayments.length) {
@@ -251,11 +291,17 @@ export class MembersService {
         let status = 'Upcoming';
         let paidDate: string | null = null;
         let cycleDelayDays = 0;
+        let amountPaid = 0;
 
         if (cyclePayment) {
-          paidDate = new Date(cyclePayment.date).toISOString().split('T')[0];
+          paidDate = formatDate(new Date(cyclePayment.date));
+          amountPaid = Number(cyclePayment.amount);
           const cycleDelay = Math.floor((new Date(paidDate).getTime() - currentCycleDate.getTime()) / (1000 * 3600 * 24));
-          if (cycleDelay <= OVERDUE_THRESHOLD_DAYS) {
+          
+          if (cyclePayment.status === 'Partially Paid') {
+            status = 'Partially Paid';
+            cycleDelayDays = Math.max(0, cycleDelay);
+          } else if (cycleDelay <= OVERDUE_THRESHOLD_DAYS) {
             status = 'Paid On Time';
           } else {
             status = 'Paid Late';
@@ -271,7 +317,8 @@ export class MembersService {
           paidDate,
           delayDays: Math.max(0, cycleDelayDays),
           status,
-          amount: config.price
+          amount: financials.planAmount,
+          amountPaid,
         });
 
         currentCycleDate.setDate(currentCycleDate.getDate() + config.durationDays);
@@ -285,9 +332,12 @@ export class MembersService {
         data: {
           ...member,
           financialSummary: {
-            totalPaid,
-            totalPending,
-            missedBillingCycles
+            planAmount: financials.planAmount,
+            totalPaid: financials.totalPaid,
+            totalPending: financials.remainingDue,
+            currentStatus: financials.status,
+            cycleStart: financials.cycleStart,
+            cycleEnd: financials.cycleEnd,
           },
           dueHistory: dueHistory.reverse()
         }

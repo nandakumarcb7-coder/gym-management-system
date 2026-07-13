@@ -13,6 +13,11 @@ export class FeesController {
     return this.feesService.findAll();
   }
 
+  @Get('dues')
+  getDues() {
+    return this.feesService.getDueMembers();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.feesService.findOne(+id);

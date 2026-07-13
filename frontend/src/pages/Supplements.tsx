@@ -32,7 +32,7 @@ export function Supplements() {
     try {
       await api.delete(`/products/${id}`);
       setProducts(products.filter(p => p.id !== id));
-      toast({ title: 'Success', description: 'Product removed' });
+      toast({ title: 'Removed', description: 'Product removed', variant: 'destructive' });
     } catch (error) {
       toast({ title: 'Error', description: 'Failed to delete product', variant: 'destructive' });
     }

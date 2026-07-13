@@ -21,50 +21,30 @@ let ReportsController = class ReportsController {
     constructor(reportsService) {
         this.reportsService = reportsService;
     }
-    getMemberJoins(filter, startDate, endDate) {
-        return this.reportsService.getMemberJoins(filter, startDate, endDate);
+    getMembersReport(status) {
+        return this.reportsService.getMembersReport(status);
     }
-    getFeesReport(filter, startDate, endDate) {
-        return this.reportsService.getFeesReport(filter, startDate, endDate);
-    }
-    getOverdueReport() {
-        return this.reportsService.getOverdueReport();
-    }
-    getGrowthAnalytics() {
-        return this.reportsService.getGrowthAnalytics();
+    getRevenueReport(period, startDate, endDate) {
+        return this.reportsService.getRevenueReport(period, startDate, endDate);
     }
 };
 exports.ReportsController = ReportsController;
 __decorate([
-    (0, common_1.Get)('member-joins'),
-    __param(0, (0, common_1.Query)('filter')),
+    (0, common_1.Get)('members'),
+    __param(0, (0, common_1.Query)('status')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], ReportsController.prototype, "getMembersReport", null);
+__decorate([
+    (0, common_1.Get)('revenue'),
+    __param(0, (0, common_1.Query)('period')),
     __param(1, (0, common_1.Query)('startDate')),
     __param(2, (0, common_1.Query)('endDate')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", void 0)
-], ReportsController.prototype, "getMemberJoins", null);
-__decorate([
-    (0, common_1.Get)('fees'),
-    __param(0, (0, common_1.Query)('filter')),
-    __param(1, (0, common_1.Query)('startDate')),
-    __param(2, (0, common_1.Query)('endDate')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String]),
-    __metadata("design:returntype", void 0)
-], ReportsController.prototype, "getFeesReport", null);
-__decorate([
-    (0, common_1.Get)('overdue'),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], ReportsController.prototype, "getOverdueReport", null);
-__decorate([
-    (0, common_1.Get)('growth-analytics'),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], ReportsController.prototype, "getGrowthAnalytics", null);
+], ReportsController.prototype, "getRevenueReport", null);
 exports.ReportsController = ReportsController = __decorate([
     (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
     (0, common_1.Controller)('reports'),

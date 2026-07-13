@@ -31,7 +31,7 @@ function AppRoutes() {
         <Route path="/members/:id" element={<MemberDetails />} />
         <Route path="/trainers" element={<Trainers />} />
         <Route path="/fees" element={<Fees />} />
-        <Route path="/supplements" element={<Supplements />} />
+        {/* <Route path="/supplements" element={<Supplements />} /> */}
         <Route path="/reports" element={<Reports />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>

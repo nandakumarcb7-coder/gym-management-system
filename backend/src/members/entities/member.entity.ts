@@ -41,6 +41,12 @@ export class Member {
   @Column({ type: 'date', name: 'last_payment_date', nullable: true })
   lastPaymentDate: string;
 
+  @Column({ type: 'decimal', precision: 10, scale: 2, name: 'monthly_amount', nullable: true })
+  monthlyAmount: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, name: 'registration_fee', nullable: true })
+  registrationFee: number;
+
   @Column({ type: 'date', name: 'next_due_date', nullable: true })
   nextDueDate: string;
 
