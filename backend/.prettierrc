@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 {
   "singleQuote": true,
   "trailingComma": "all"
 }
+=======
+{"singleQuote": true, "trailingComma": "all"}
+>>>>>>> de8e7aaf (docs: update README with demo video link and add application codebase)
