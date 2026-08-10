@@ -225,7 +225,7 @@ export function Trainers() {
                   <Label htmlFor="t-gender">Gender</Label>
                   <select
                     id="t-gender"
-                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring"
+                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                     value={formData.gender}
                     onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   >
@@ -257,7 +257,7 @@ export function Trainers() {
                   <Label htmlFor="t-status">Status</Label>
                   <select
                     id="t-status"
-                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring"
+                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   >
@@ -417,7 +417,7 @@ export function Trainers() {
                       <TableCell className="py-[18px] px-6">
                         <Badge 
                           className={trainer.status === 'Active' 
-                            ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent' 
+                            ? 'bg-[#16A34A] hover:bg-[#15803d] text-white border-transparent' 
                             : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent'}
                         >
                           {trainer.status || 'Active'}
@@ -471,7 +471,7 @@ export function Trainers() {
                     </Badge>
                     <Badge 
                       className={trainer.status === 'Active' 
-                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent text-xs' 
+                        ? 'bg-[#16A34A] hover:bg-[#15803d] text-white border-transparent text-xs' 
                         : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent text-xs'}
                     >
                       {trainer.status || 'Active'}

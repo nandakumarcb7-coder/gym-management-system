@@ -42,18 +42,18 @@ export function Login() {
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full bg-white border border-zinc-200/80 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] p-8 md:p-10"
+        className="w-full bg-white border border-border/80 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] p-8 md:p-10"
       >
         <div className="space-y-6">
           {/* Header branding */}
           <div className="text-center space-y-2">
-            <div className="inline-flex h-11 w-11 rounded-xl bg-zinc-900 flex items-center justify-center mb-2 shadow-sm">
+            <div className="inline-flex h-11 w-11 rounded-xl bg-[#0F766E] flex items-center justify-center mb-2 shadow-sm">
               <Dumbbell className="h-5 w-5 text-white" />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Welcome back
             </h1>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted-foreground">
               Sign in to access your admin dashboard
             </p>
           </div>
@@ -67,11 +67,11 @@ export function Login() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Address */}
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-medium text-zinc-600">
+              <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
                 Email Address
               </Label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground/60">
                   <Mail className="h-4 w-4" />
                 </div>
                 <Input
@@ -81,7 +81,7 @@ export function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full bg-zinc-50 border border-zinc-200/80 text-zinc-900 placeholder:text-zinc-400 pl-10 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 rounded-xl h-11 transition-all"
+                  className="w-full bg-muted/30 border border-border text-foreground placeholder:text-muted-foreground/50 pl-10 focus:border-primary focus:ring-2 focus:ring-primary/15 rounded-xl h-11 transition-all"
                 />
               </div>
             </div>
@@ -89,15 +89,15 @@ export function Login() {
             {/* Password */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-xs font-medium text-zinc-600">
+                <Label htmlFor="password" className="text-xs font-medium text-muted-foreground">
                   Password
                 </Label>
-                <Link to="/forgot-password" className="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors">
+                <Link to="/forgot-password" className="text-xs font-medium text-muted-foreground hover:text-primary transition-colors">
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground/60">
                   <Lock className="h-4 w-4" />
                 </div>
                 <Input
@@ -106,12 +106,12 @@ export function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full bg-zinc-50 border border-zinc-200/80 text-zinc-900 pl-10 pr-10 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 rounded-xl h-11 transition-all"
+                  className="w-full bg-muted/30 border border-border text-foreground pl-10 pr-10 focus:border-primary focus:ring-2 focus:ring-primary/15 rounded-xl h-11 transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted-foreground/60 hover:text-foreground transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -123,7 +123,7 @@ export function Login() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-zinc-900 hover:bg-zinc-800 text-zinc-50 font-medium h-11 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2 border-0 active:scale-[0.98]"
+                className="w-full bg-[#0F766E] hover:bg-[#115E59] text-white font-medium h-11 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2 border-0 active:scale-[0.98]"
               >
                 {isLoading ? (
                   <>

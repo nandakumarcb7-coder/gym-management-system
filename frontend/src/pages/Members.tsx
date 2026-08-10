@@ -220,7 +220,7 @@ export function Members() {
                   <Label htmlFor="gender">Gender</Label>
                   <select
                     id="gender"
-                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50"
                     value={formData.gender}
                     onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   >
@@ -264,7 +264,7 @@ export function Members() {
                   <Label htmlFor="status">Status</Label>
                   <select
                     id="status"
-                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50"
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   >
@@ -285,7 +285,7 @@ export function Members() {
                   <Label htmlFor="plan">Plan</Label>
                   <select
                     id="plan"
-                    className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50"
                     value={formData.plan}
                     onChange={(e) => {
                       const newPlan = e.target.value;
@@ -438,7 +438,7 @@ export function Members() {
                         {member.id.toString().padStart(4, '0')}
                       </TableCell>
                       <TableCell className="py-[18px] px-6">
-                        <Link to={`/members/${member.id}`} className="font-medium text-primary hover:underline hover:text-blue-600 transition-colors">
+                        <Link to={`/members/${member.id}`} className="font-medium text-primary hover:underline hover:text-accent transition-colors">
                           {member.name}
                         </Link>
                         <div className="text-xs text-muted-foreground">Joined: {new Date(member.joinDate).toLocaleDateString()}</div>
@@ -456,7 +456,7 @@ export function Members() {
                       <TableCell className="py-[18px] px-6">
                         <Badge 
                           className={member.status === 'Active' 
-                            ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent' 
+                            ? 'bg-[#16A34A] hover:bg-[#15803d] text-white border-transparent' 
                             : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent'}
                         >
                           {member.status}
@@ -505,7 +505,7 @@ export function Members() {
                   </span>
                   <Badge 
                     className={member.status === 'Active' 
-                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent' 
+                      ? 'bg-[#16A34A] hover:bg-[#15803d] text-white border-transparent' 
                       : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent'}
                   >
                     {member.status}
@@ -513,7 +513,7 @@ export function Members() {
                 </div>
 
                 <div>
-                  <Link to={`/members/${member.id}`} className="font-bold text-lg text-primary hover:underline hover:text-blue-600 transition-colors block">
+                  <Link to={`/members/${member.id}`} className="font-bold text-lg text-primary hover:underline hover:text-accent transition-colors block">
                     {member.name}
                   </Link>
                   <p className="text-xs text-muted-foreground mt-0.5">Joined: {new Date(member.joinDate).toLocaleDateString()}</p>

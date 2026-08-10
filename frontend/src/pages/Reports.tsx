@@ -13,9 +13,7 @@ import {
   Loader2,
   Search,
   Calendar,
-  CreditCard,
   TrendingUp,
-  Wallet,
   Coins
 } from 'lucide-react';
 
@@ -82,8 +80,8 @@ function RevenueBarChart({ data }: { data: any[] }) {
               {/* Gradient definition for each bar */}
               <defs>
                 <linearGradient id={`barGrad-${index}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10b981" />
-                  <stop offset="100%" stopColor="#047857" />
+                  <stop offset="0%" stopColor="#14B8A6" />
+                  <stop offset="100%" stopColor="#0F766E" />
                 </linearGradient>
               </defs>
 
@@ -95,14 +93,14 @@ function RevenueBarChart({ data }: { data: any[] }) {
                 height={Math.max(barHeight, 4)}
                 fill={`url(#barGrad-${index})`}
                 rx={4}
-                className="transition-all duration-300 hover:fill-emerald-400 opacity-90 hover:opacity-100"
+                className="transition-all duration-300 hover:fill-teal-400 opacity-90 hover:opacity-100"
               />
 
               {/* Value Tooltip Label (Shows on hover) */}
               <text
                 x={x + barWidth / 2}
                 y={y - 8}
-                className="text-[10px] fill-emerald-600 dark:fill-emerald-400 font-bold font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-center"
+                className="text-[10px] fill-primary dark:fill-accent font-bold font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-center"
                 textAnchor="middle"
               >
                 ₹{val.toLocaleString()}
@@ -209,7 +207,7 @@ export function Reports() {
 
     const csvContent = [
       headers.join(','),
-      ...rows.map(row => row.map(val => `"${val.replace(/"/g, '""')}"`).join(','))
+      ...rows.map((row: string[]) => row.map((val: string) => `"${val.replace(/"/g, '""')}"`).join(','))
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -242,7 +240,7 @@ export function Reports() {
 
     const csvContent = [
       headers.join(','),
-      ...rows.map(row => row.map(val => `"${val.replace(/"/g, '""')}"`).join(','))
+      ...rows.map((row: string[]) => row.map((val: string) => `"${val.replace(/"/g, '""')}"`).join(','))
     ].join('\n');
 
     const filename = `revenue_report_${revenuePeriod}_${new Date().toISOString().split('T')[0]}.csv`;
@@ -268,7 +266,7 @@ export function Reports() {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-5">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-500 to-teal-600 bg-clip-text text-transparent">
+          <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-[#0F766E] to-[#14B8A6] bg-clip-text text-transparent">
             System Reports
           </h2>
           <p className="text-muted-foreground mt-1">
@@ -282,7 +280,7 @@ export function Reports() {
             id="tab-members"
             onClick={() => setActiveTab('members')}
             className={`px-5 py-2.5 text-sm font-bold rounded-lg transition-all flex items-center gap-2 ${activeTab === 'members'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/15'
+                ? 'bg-primary text-white shadow-lg shadow-primary/15'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               }`}
           >
@@ -292,7 +290,7 @@ export function Reports() {
             id="tab-revenue"
             onClick={() => setActiveTab('revenue')}
             className={`px-5 py-2.5 text-sm font-bold rounded-lg transition-all flex items-center gap-2 ${activeTab === 'revenue'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/15'
+                ? 'bg-primary text-white shadow-lg shadow-primary/15'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               }`}
           >
@@ -303,7 +301,7 @@ export function Reports() {
 
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 text-muted-foreground space-y-4">
-          <Loader2 className="h-12 w-12 animate-spin text-emerald-600" />
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
           <p className="font-semibold text-sm">Aggregating report data...</p>
         </div>
       ) : (
@@ -326,7 +324,7 @@ export function Reports() {
                 <Button
                   id="export-excel-btn"
                   onClick={handleExportMembersExcel}
-                  className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2 h-10 px-5 shadow-md shadow-emerald-600/10"
+                  className="w-full md:w-auto bg-primary hover:bg-[#115E59] text-white font-semibold flex items-center justify-center gap-2 h-10 px-5 shadow-md shadow-primary/10"
                 >
                   <Download className="h-4.5 w-4.5" /> Export to Excel
                 </Button>
@@ -336,7 +334,7 @@ export function Reports() {
               <Card className="shadow-md border-muted/60 overflow-hidden">
                 <CardHeader className="bg-muted/20 pb-4">
                   <CardTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
-                    <Users className="h-5 w-5 text-emerald-600" /> Member Directory Registry
+                    <Users className="h-5 w-5 text-primary" /> Member Directory Registry
                   </CardTitle>
                   <CardDescription>Comprehensive list of active, inactive, expired, and deleted gym members.</CardDescription>
                 </CardHeader>
@@ -455,13 +453,13 @@ export function Reports() {
               {/* Monthly Revenue & Filter Row */}
               <div className="flex flex-col md:flex-row gap-6 items-stretch justify-between">
               {/* Total collected in period */}
-                <Card className="border-l-4 border-l-emerald-500 shadow-md flex-1 md:max-w-md bg-emerald-500/[0.02]">
+                <Card className="border-l-4 border-l-primary shadow-md flex-1 md:max-w-md bg-primary/[0.02]">
                   <CardContent className="pt-6">
                     <div className="text-muted-foreground text-xs font-bold uppercase tracking-wider flex items-center justify-between">
                       Revenue ({revenuePeriod === 'this-month' ? 'This Month' : revenuePeriod === 'last-month' ? 'Last Month' : 'Custom'})
-                      <TrendingUp className="h-4.5 w-4.5 text-emerald-600" />
+                      <TrendingUp className="h-4.5 w-4.5 text-primary" />
                     </div>
-                    <div className="text-3xl font-black mt-2 text-emerald-600">
+                    <div className="text-3xl font-black mt-2 text-primary">
                       ₹{revenueData.summary.totalRevenue.toLocaleString()}
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-1.5 font-medium">
@@ -473,7 +471,7 @@ export function Reports() {
                 {/* Period Filter Selector */}
                 <div className="flex flex-col gap-3 items-center justify-center md:justify-end md:w-auto flex-1 flex-shrink-0">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-emerald-600" />
+                    <Calendar className="h-5 w-5 text-primary" />
                     <span className="text-sm font-bold text-foreground">Filter Period:</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -486,7 +484,7 @@ export function Reports() {
                         key={opt.value}
                         size="sm"
                         variant={revenuePeriod === opt.value ? 'default' : 'outline'}
-                        className={revenuePeriod === opt.value ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''}
+                        className={revenuePeriod === opt.value ? 'bg-primary hover:bg-[#115E59] text-white' : ''}
                         onClick={() => setRevenuePeriod(opt.value)}
                       >
                         {opt.label}
@@ -517,7 +515,7 @@ export function Reports() {
               <Card className="shadow-md border-muted/60">
                 <CardHeader>
                   <CardTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
-                    <TrendingUp className="h-5 w-5 text-emerald-600" /> Monthly Revenue Trend
+                    <TrendingUp className="h-5 w-5 text-primary" /> Monthly Revenue Trend
                   </CardTitle>
                   <CardDescription>Visual bar chart overview of the collected revenue over the last 6 months.</CardDescription>
                 </CardHeader>
@@ -531,14 +529,14 @@ export function Reports() {
                 <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-muted/20 pb-4">
                   <div>
                     <CardTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
-                      <Coins className="h-5 w-5 text-emerald-600" /> Cleared Payments in Period
+                      <Coins className="h-5 w-5 text-primary" /> Cleared Payments in Period
                     </CardTitle>
                     <CardDescription>List of members who cleared fees between {revenueData.rangeStart} and {revenueData.rangeEnd}.</CardDescription>
                   </div>
                   <Button 
                     id="export-revenue-excel-btn"
                     onClick={handleExportRevenueExcel} 
-                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2 h-10 px-5 shadow-md shadow-emerald-600/10"
+                    className="w-full sm:w-auto bg-primary hover:bg-[#115E59] text-white font-semibold flex items-center justify-center gap-2 h-10 px-5 shadow-md shadow-primary/10"
                   >
                     <Download className="h-4.5 w-4.5" /> Export to Excel
                   </Button>
@@ -580,7 +578,7 @@ export function Reports() {
                               <TableCell>
                                 <Badge variant="outline" className="font-semibold bg-muted/20">{p.method}</Badge>
                               </TableCell>
-                              <TableCell className="text-right font-black text-emerald-600 pr-6">
+                              <TableCell className="text-right font-black text-primary pr-6">
                                 ₹{p.amount.toLocaleString()}
                               </TableCell>
                             </TableRow>
@@ -603,7 +601,7 @@ export function Reports() {
                             <span className="font-mono text-xs text-muted-foreground font-bold">
                               #{p.id.toString().padStart(4, '0')}
                             </span>
-                            <span className="font-black text-emerald-600 text-sm">
+                            <span className="font-black text-primary text-sm">
                               ₹{p.amount.toLocaleString()}
                             </span>
                           </div>

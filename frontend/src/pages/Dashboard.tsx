@@ -95,7 +95,7 @@ export function Dashboard() {
           <Card className="group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Active Members</CardTitle>
-              <AnimatedIcon value={stats.activeMembers} icon={Users} containerClass="bg-blue-50 dark:bg-blue-950/40" iconClass="text-blue-500 dark:text-blue-400" />
+              <AnimatedIcon value={stats.activeMembers} icon={Users} containerClass="bg-primary/10" iconClass="text-primary" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.activeMembers}</div>
@@ -115,7 +115,7 @@ export function Dashboard() {
           <Card className="group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Fee Collected (Month)</CardTitle>
-              <AnimatedIcon value={stats.feeCollectedThisMonth} icon={Wallet} containerClass="bg-emerald-50 dark:bg-emerald-950/40" iconClass="text-emerald-500 dark:text-emerald-400" />
+              <AnimatedIcon value={stats.feeCollectedThisMonth} icon={Wallet} containerClass="bg-emerald-50 dark:bg-emerald-950/40" iconClass="text-emerald-600 dark:text-emerald-400" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">₹{stats.feeCollectedThisMonth.toLocaleString()}</div>
@@ -151,7 +151,7 @@ export function Dashboard() {
           <Card className="group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Trainers</CardTitle>
-              <AnimatedIcon value={stats.totalTrainers} icon={Dumbbell} containerClass="bg-orange-50 dark:bg-orange-950/40" iconClass="text-orange-500 dark:text-orange-400" />
+              <AnimatedIcon value={stats.totalTrainers} icon={Dumbbell} containerClass="bg-amber-50 dark:bg-amber-950/40" iconClass="text-amber-600 dark:text-amber-400" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.totalTrainers}</div>
@@ -185,7 +185,7 @@ export function Dashboard() {
           <Card className="group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">New Registrations</CardTitle>
-              <AnimatedIcon value={stats.newMembersThisMonth} icon={UserRoundPlus} containerClass="bg-cyan-50 dark:bg-cyan-950/40" iconClass="text-cyan-500 dark:text-cyan-400" />
+              <AnimatedIcon value={stats.newMembersThisMonth} icon={UserRoundPlus} containerClass="bg-accent/10" iconClass="text-accent" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.newMembersThisMonth}</div>
@@ -224,11 +224,11 @@ export function Dashboard() {
                       <TableCell>{fee.paymentMethod}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex flex-col items-end">
-                          <span className={`font-bold ${fee.type === 'Registration' ? 'text-blue-600 dark:text-blue-500' : 'text-green-600'}`}>
+                          <span className={`font-bold ${fee.type === 'Registration' ? 'text-info dark:text-sky-400' : 'text-emerald-600'}`}>
                             ₹{Number(fee.amount).toLocaleString()}
                           </span>
                           {fee.type === 'Registration' && (
-                            <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">
+                            <span className="text-[10px] font-medium text-info dark:text-sky-400">
                               (Registration Fee)
                             </span>
                           )}
@@ -258,11 +258,11 @@ export function Dashboard() {
                     </div>
                   </div>
                   <div className="text-right flex flex-col items-end">
-                    <span className={`font-bold text-sm ${fee.type === 'Registration' ? 'text-blue-600 dark:text-blue-500' : 'text-green-600'}`}>
+                    <span className={`font-bold text-sm ${fee.type === 'Registration' ? 'text-info dark:text-sky-400' : 'text-emerald-600'}`}>
                       ₹{Number(fee.amount).toLocaleString()}
                     </span>
                     {fee.type === 'Registration' && (
-                      <span className="text-[9px] font-medium text-blue-600 dark:text-blue-400">
+                      <span className="text-[9px] font-medium text-info dark:text-sky-400">
                         (Registration Fee)
                       </span>
                     )}
@@ -319,7 +319,7 @@ export function Dashboard() {
                     </div>
                     <Badge 
                       className={m.status === 'Partially Paid' 
-                        ? 'bg-yellow-500 text-white border-transparent text-xs' 
+                        ? 'bg-amber-500 text-white border-transparent text-xs' 
                         : 'bg-red-500 text-white border-transparent text-xs'}
                     >
                       {m.status}
@@ -332,7 +332,7 @@ export function Dashboard() {
                     </div>
                     <div>
                       <p className="text-muted-foreground">Paid</p>
-                      <p className="font-bold text-green-600">₹{(m.paidAmount || 0).toLocaleString()}</p>
+                      <p className="font-bold text-emerald-600">₹{(m.paidAmount || 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-muted-foreground">Remaining</p>
@@ -342,7 +342,7 @@ export function Dashboard() {
                   <div className="flex items-center justify-between pt-1 text-xs">
                     <span className="text-muted-foreground">Due: {new Date(m.nextDueDate).toLocaleDateString()}</span>
                     {m.daysLate > 0 && (
-                      <Badge variant="outline" className={m.daysLate > 3 ? 'bg-red-100 text-red-700 border-red-200 text-[10px]' : 'bg-orange-100 text-orange-700 border-orange-200 text-[10px]'}>
+                      <Badge variant="outline" className={m.daysLate > 3 ? 'bg-red-50 text-red-700 border-red-200 text-[10px]' : 'bg-amber-50 text-amber-700 border-amber-200 text-[10px]'}>
                         {m.daysLate} days overdue
                       </Badge>
                     )}
@@ -351,7 +351,7 @@ export function Dashboard() {
               ))}
               {stats.feeDueMembers.length === 0 && (
                 <div className="text-center text-muted-foreground p-8">
-                  <CheckCircle2 className="h-8 w-8 mx-auto mb-2 opacity-20 text-green-500" />
+                  <CheckCircle2 className="h-8 w-8 mx-auto mb-2 opacity-20 text-success" />
                   All fees are up to date!
                 </div>
               )}

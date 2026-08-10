@@ -55,7 +55,7 @@ export function MemberDetails() {
           </div>
         </div>
         <div className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white" onClick={() => setPaymentModalOpen(true)}>
+          <Button className="w-full sm:w-auto bg-primary hover:bg-[#115E59] text-white" onClick={() => setPaymentModalOpen(true)}>
             <CreditCard className="mr-2 h-4 w-4" /> Record Payment
           </Button>
         </div>
@@ -123,7 +123,7 @@ export function MemberDetails() {
               </div>
               <div>
                 <p className="text-muted-foreground text-xs">Next Due Date</p>
-                <div className="flex items-center font-bold text-orange-600 mt-1">
+                <div className="flex items-center font-bold text-amber-600 mt-1">
                   <Calendar className="mr-1 h-3 w-3 opacity-50 flex-shrink-0" />
                   {new Date(member.nextDueDate).toLocaleDateString()}
                 </div>
@@ -159,9 +159,9 @@ export function MemberDetails() {
                 <p className="text-muted-foreground text-sm">Current Status</p>
                 <Badge 
                   className={financialSummary.currentStatus === 'Paid' 
-                    ? 'bg-green-500 text-white border-transparent' 
+                    ? 'bg-[#16A34A] text-white border-transparent' 
                     : financialSummary.currentStatus === 'Partially Paid' 
-                      ? 'bg-yellow-500 text-white border-transparent' 
+                      ? 'bg-amber-500 text-white border-transparent' 
                       : 'bg-red-500 text-white border-transparent'}
                 >
                   {financialSummary.currentStatus || 'N/A'}
@@ -218,10 +218,10 @@ export function MemberDetails() {
                       <Badge
                         variant={due.status === 'Paid On Time' ? 'default' : 'outline'}
                         className={
-                          due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200' :
-                            due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200' :
-                              due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200' :
-                                due.status === 'Partially Paid' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' : ''
+                          due.status === 'Paid On Time' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                            due.status === 'Missed' ? 'bg-red-50 text-red-700 border-red-200' :
+                              due.status === 'Paid Late' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                due.status === 'Partially Paid' ? 'bg-amber-50 text-amber-700 border-amber-200' : ''
                         }
                       >
                         {due.status === 'Paid On Time' && <CheckCircle2 className="mr-1 h-3 w-3" />}
@@ -251,10 +251,10 @@ export function MemberDetails() {
                   <Badge
                     variant={due.status === 'Paid On Time' ? 'default' : 'outline'}
                     className={
-                      due.status === 'Paid On Time' ? 'bg-green-100 text-green-700 border-green-200 text-[10px]' :
-                        due.status === 'Missed' ? 'bg-red-100 text-red-700 border-red-200 text-[10px]' :
-                          due.status === 'Paid Late' ? 'bg-orange-100 text-orange-700 border-orange-200 text-[10px]' :
-                            due.status === 'Partially Paid' ? 'bg-yellow-100 text-yellow-700 border-yellow-200 text-[10px]' : ''
+                      due.status === 'Paid On Time' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]' :
+                        due.status === 'Missed' ? 'bg-red-50 text-red-700 border-red-200 text-[10px]' :
+                          due.status === 'Paid Late' ? 'bg-amber-50 text-amber-700 border-amber-200 text-[10px]' :
+                            due.status === 'Partially Paid' ? 'bg-amber-50 text-amber-700 border-amber-200 text-[10px]' : ''
                     }
                   >
                     {due.status}
@@ -326,7 +326,7 @@ export function MemberDetails() {
                       <TableCell className="font-bold text-green-600">₹{Number(p.amount).toLocaleString()}</TableCell>
                       <TableCell>{p.method}</TableCell>
                       <TableCell>
-                        <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-green-100 text-green-700 border-green-200' : ''}>
+                        <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ''}>
                           {p.status}
                         </Badge>
                       </TableCell>
@@ -345,7 +345,7 @@ export function MemberDetails() {
                   <span className="font-semibold text-xs">
                     Date: {new Date(p.date).toLocaleDateString()}
                   </span>
-                  <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-green-100 text-green-700 border-green-200 text-[10px]' : ''}>
+                  <Badge variant={p.status === 'Paid' ? 'default' : 'destructive'} className={p.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]' : ''}>
                     {p.status}
                   </Badge>
                 </div>

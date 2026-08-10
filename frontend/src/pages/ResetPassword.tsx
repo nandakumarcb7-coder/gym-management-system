@@ -65,7 +65,7 @@ export function ResetPassword() {
     <Card className="w-full max-w-md shadow-lg mx-auto mt-20">
       <CardHeader className="space-y-1 text-center pb-8">
         <div className="flex justify-center mb-4">
-          <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center">
+          <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center">
             <Dumbbell className="h-6 w-6 text-primary" />
           </div>
         </div>

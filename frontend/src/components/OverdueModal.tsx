@@ -80,7 +80,7 @@ export function OverdueModal() {
                     <Button size="sm" variant="outline" className="w-full justify-start" onClick={() => handleViewDetails(member.id)}>
                       <Eye className="mr-2 h-4 w-4" /> View Details
                     </Button>
-                    <Button size="sm" className="w-full justify-start bg-green-600 hover:bg-green-700 text-white" onClick={() => handlePay(member)}>
+                    <Button size="sm" className="w-full justify-start bg-primary hover:bg-[#115E59] text-white" onClick={() => handlePay(member)}>
                       <CreditCard className="mr-2 h-4 w-4" /> Mark as Paid
                     </Button>
                   </div>

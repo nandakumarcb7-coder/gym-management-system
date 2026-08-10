@@ -13,7 +13,6 @@ import { Members } from './pages/Members';
 import { MemberDetails } from './pages/MemberDetails';
 import { Trainers } from './pages/Trainers';
 import { Fees } from './pages/Fees';
-import { Supplements } from './pages/Supplements';
 import { Reports } from './pages/Reports';
 
 function AppRoutes() {

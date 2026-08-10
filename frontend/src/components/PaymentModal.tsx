@@ -28,7 +28,6 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
     method: 'Cash'
   });
 
-  const [showDoublePaymentConfirm, setShowDoublePaymentConfirm] = useState(false);
   const [selectedMemberObj, setSelectedMemberObj] = useState<any>(null);
   const [isDueMember, setIsDueMember] = useState(false);
 
@@ -39,7 +38,6 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
         amount: defaultAmount || '',
         method: 'Cash'
       });
-      setShowDoublePaymentConfirm(false);
       fetchMembersAndDues();
     }
   }, [isOpen, defaultMemberId, defaultAmount]);
@@ -109,7 +107,6 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
       setSelectedMemberObj(null);
       setIsDueMember(false);
     }
-    setShowDoublePaymentConfirm(false);
   }, [formData.memberId, members, dueMembers, defaultAmount]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
@@ -138,7 +135,6 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
       toast({ title: 'Success', description: 'Payment recorded successfully', variant: 'success' });
       onOpenChange(false);
       setFormData({ memberId: '', amount: '', method: 'Cash' });
-      setShowDoublePaymentConfirm(false);
       await refreshOverdue();
       window.dispatchEvent(new Event('gym-data-updated'));
       if (onSuccess) onSuccess();
@@ -171,7 +167,7 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
             <Label htmlFor="f-member">Select Member</Label>
             <select 
               id="f-member"
-              className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring"
+              className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
               value={formData.memberId}
               onChange={(e) => setFormData({...formData, memberId: e.target.value})}
               required
@@ -212,7 +208,7 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
             <Label htmlFor="f-method">Payment Method</Label>
             <select 
               id="f-method"
-              className="flex h-10 w-full rounded-[12px] border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:border-ring"
+              className="flex h-10 w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
               value={formData.method}
               onChange={(e) => setFormData({...formData, method: e.target.value})}
             >
@@ -224,7 +220,7 @@ export function PaymentModal({ isOpen, onOpenChange, defaultMemberId, defaultAmo
           </div>
 
           <DialogFooter>
-            <Button type="submit" className="w-full bg-green-600 hover:bg-green-700 text-white">
+            <Button type="submit" className="w-full bg-primary hover:bg-[#115E59] text-white">
               Confirm Payment
             </Button>
           </DialogFooter>

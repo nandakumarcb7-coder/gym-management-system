@@ -4,7 +4,7 @@ import { api } from '@/services/api';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { useToast } from '../hooks/use-toast';
-import { CreditCard, Calendar, CheckCircle2, AlertCircle, Phone, Coins, Filter } from 'lucide-react';
+import { CreditCard, Calendar, CheckCircle2, AlertCircle, Coins, Filter } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { PaymentModal } from '../components/PaymentModal';
@@ -116,7 +116,7 @@ export function Fees() {
   if (loading && payments.length === 0 && dueMembers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         <p className="text-muted-foreground text-sm font-medium animate-pulse">Loading payment records...</p>
       </div>
     );
@@ -130,7 +130,7 @@ export function Fees() {
           <h2 className="text-3xl font-bold tracking-tight">Fees & Dues</h2>
           <p className="text-muted-foreground">Track member payments and pending dues.</p>
         </div>
-        <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={() => {
+        <Button className="bg-primary hover:bg-[#115E59] text-white" onClick={() => {
           setModalMemberId(undefined);
           setModalAmount(undefined);
           setIsModalOpen(true);
@@ -145,12 +145,12 @@ export function Fees() {
           onClick={() => setActiveTab('paid')}
           className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm border-b-2 transition-all ${
             activeTab === 'paid'
-              ? 'border-green-600 text-green-700 dark:text-green-500'
+              ? 'border-primary text-primary dark:text-accent'
               : 'border-transparent text-muted-foreground hover:text-foreground hover:border-muted'
           }`}
         >
           <CheckCircle2 className="h-4 w-4" /> Fee (Paid)
-          <Badge className="ml-1 bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300 pointer-events-none">
+          <Badge className="ml-1 bg-primary/10 text-primary dark:bg-primary/20 dark:text-accent pointer-events-none">
             {payments.length}
           </Badge>
         </button>
@@ -175,7 +175,7 @@ export function Fees() {
           <CardHeader className="flex flex-col md:flex-row md:items-center justify-between pb-4 space-y-2 md:space-y-0">
             <div>
               <CardTitle className="text-xl flex items-center gap-2">
-                <Coins className="h-5 w-5 text-green-600" />
+                <Coins className="h-5 w-5 text-primary" />
                 Recent Transactions
               </CardTitle>
               <CardDescription>A detailed history of gym fee collections grouped by month.</CardDescription>
@@ -211,7 +211,7 @@ export function Fees() {
                   .filter(month => selectedMonth === 'All' || month === selectedMonth)
                   .map(month => (
                     <div key={month} className="space-y-2 p-4 md:p-6 bg-muted/10">
-                      <h3 className="text-md font-bold text-muted-foreground border-l-4 border-green-500 pl-2 mb-4">
+                      <h3 className="text-md font-bold text-muted-foreground border-l-4 border-primary pl-2 mb-4">
                         {month}
                       </h3>
                       
@@ -257,17 +257,17 @@ export function Fees() {
                                   <TableCell>
                                     <Badge 
                                       className={payment.status === 'Paid' 
-                                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent text-xs' 
+                                        ? 'bg-[#16A34A] hover:bg-[#15803d] text-white border-transparent text-xs' 
                                         : 'bg-yellow-500 hover:bg-yellow-600 text-white border-transparent text-xs'}
                                     >
                                       {payment.status || 'Paid'}
                                     </Badge>
                                   </TableCell>
-                                  <TableCell className={`text-right font-bold ${isPartial ? 'text-yellow-600 dark:text-yellow-500' : (payment.type === 'Registration' ? 'text-blue-600 dark:text-blue-500' : 'text-green-600')}`}>
+                                  <TableCell className={`text-right font-bold ${isPartial ? 'text-amber-600 dark:text-amber-500' : (payment.type === 'Registration' ? 'text-info dark:text-sky-400' : 'text-emerald-600')}`}>
                                     <div className="flex flex-col items-end">
                                       <span>₹{Number(payment.amount).toLocaleString()}</span>
-                                      {isPartial && <span className="text-[10px] font-medium text-yellow-600 dark:text-yellow-400">(Partial Payment)</span>}
-                                      {payment.type === 'Registration' && <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">(Registration Fee)</span>}
+                                      {isPartial && <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">(Partial Payment)</span>}
+                                      {payment.type === 'Registration' && <span className="text-[10px] font-medium text-info dark:text-sky-400">(Registration Fee)</span>}
                                     </div>
                                   </TableCell>
                                 </TableRow>
@@ -288,11 +288,11 @@ export function Fees() {
                                   {payment.member?.name || 'Unknown Member'}
                                 </span>
                                 <div className="text-right">
-                                  <span className={`font-bold ${isPartial ? 'text-yellow-600 dark:text-yellow-500' : (payment.type === 'Registration' ? 'text-blue-600 dark:text-blue-500' : 'text-green-600')}`}>
+                                  <span className={`font-bold ${isPartial ? 'text-amber-600 dark:text-amber-500' : (payment.type === 'Registration' ? 'text-info dark:text-sky-400' : 'text-teal-600')}`}>
                                     ₹{Number(payment.amount).toLocaleString()}
                                   </span>
-                                  {isPartial && <span className="text-[9px] block text-yellow-600 dark:text-yellow-400 font-medium">(Partial Payment)</span>}
-                                  {payment.type === 'Registration' && <span className="text-[9px] block text-blue-600 dark:text-blue-400 font-medium">(Registration Fee)</span>}
+                                  {isPartial && <span className="text-[9px] block text-amber-600 dark:text-amber-400 font-medium">(Partial Payment)</span>}
+                                  {payment.type === 'Registration' && <span className="text-[9px] block text-info dark:text-sky-400 font-medium">(Registration Fee)</span>}
                                 </div>
                               </div>
                               <div className="grid grid-cols-2 gap-y-1.5 text-xs">
@@ -319,7 +319,7 @@ export function Fees() {
                                 <span className="text-right">
                                   <Badge 
                                     className={payment.status === 'Paid' 
-                                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-transparent text-[10px] py-0 px-1.5' 
+                                      ? 'bg-teal-600 hover:bg-teal-700 text-white border-transparent text-[10px] py-0 px-1.5' 
                                       : 'bg-yellow-500 hover:bg-yellow-600 text-white border-transparent text-[10px] py-0 px-1.5'}
                                   >
                                     {payment.status || 'Paid'}
@@ -353,7 +353,7 @@ export function Fees() {
           <CardContent className="p-0">
             {dueMembers.length === 0 ? (
               <div className="text-center py-16 text-muted-foreground">
-                <CheckCircle2 className="mx-auto h-12 w-12 mb-3 text-green-500 opacity-45 animate-pulse" />
+                <CheckCircle2 className="mx-auto h-12 w-12 mb-3 text-teal-600 opacity-45 animate-pulse" />
                 Fantastic! All members have cleared their dues.
               </div>
             ) : (
@@ -398,7 +398,7 @@ export function Fees() {
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <div className="flex items-center text-xs font-semibold text-orange-600">
+                            <div className="flex items-center text-xs font-semibold text-amber-600">
                               <Calendar className="h-3.5 w-3.5 mr-1.5" />
                               {formatDate(member.nextDueDate)}
                             </div>
@@ -418,7 +418,7 @@ export function Fees() {
                           <TableCell className="text-center">
                             <Button 
                               size="sm" 
-                              className="bg-green-600 hover:bg-green-700 text-white font-medium text-xs px-3 h-8"
+                              className="bg-primary hover:bg-[#115E59] text-white font-medium text-xs px-3 h-8"
                               onClick={() => handleMarkPaidForMember(member.id, member.remainingDue || member.totalFee)}
                             >
                               <CreditCard className="mr-1 h-3 w-3" /> Mark Paid
@@ -472,7 +472,7 @@ export function Fees() {
                         </span>
 
                         <span className="text-muted-foreground">Due Date:</span>
-                        <span className="font-bold text-right text-orange-600 flex items-center justify-end">
+                        <span className="font-bold text-right text-amber-600 flex items-center justify-end">
                           <Calendar className="h-3 w-3 mr-1" />
                           {formatDate(member.nextDueDate)}
                         </span>
@@ -484,7 +484,7 @@ export function Fees() {
                       <div className="pt-2 border-t flex justify-end">
                         <Button 
                           size="sm" 
-                          className="w-full bg-green-600 hover:bg-green-700 text-white text-xs h-9"
+                          className="w-full bg-primary hover:bg-[#115E59] text-white text-xs h-9"
                           onClick={() => handleMarkPaidForMember(member.id, member.remainingDue || member.totalFee)}
                         >
                           <CreditCard className="mr-1.5 h-3.5 w-3.5" /> Mark as Paid
